@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useAtomValue } from 'jotai';
-import { editingShapeIdAtom, editingShapePositionAtom, currentSlideIdAtom, documentAtom } from '../state/atoms';
+import { useAtomValue, useSetAtom } from 'jotai';
+import { editingShapeIdAtom, editingShapePositionAtom, currentSlideIdAtom, documentAtom, shapeDefaultsAtom } from '../state/atoms';
 import { updateElement } from '../domain/actions';
 import type { ShapeElement } from '../domain/models';
 
@@ -13,6 +13,7 @@ const ShapeToolbar: React.FC<ShapeToolbarProps> = ({ onClose }) => {
   const position = useAtomValue(editingShapePositionAtom);
   const currentSlideId = useAtomValue(currentSlideIdAtom);
   const document = useAtomValue(documentAtom);
+  const setShapeDefaults = useSetAtom(shapeDefaultsAtom);
   
   const [fillColor, setFillColor] = useState('#3b82f6');
   const [strokeColor, setStrokeColor] = useState('#1e40af');
@@ -43,6 +44,16 @@ const ShapeToolbar: React.FC<ShapeToolbarProps> = ({ onClose }) => {
         if (shapeEl.shape === 'rect') {
           shapeEl.cornerRadius = cornerRadius;
         }
+        
+        // デフォルト設定を更新
+        setShapeDefaults(prev => ({
+          ...prev,
+          [shapeEl.shape]: {
+            fill: { color: fillColor },
+            stroke: { color: strokeColor, width: strokeWidth },
+            ...(shapeEl.shape === 'rect' ? { cornerRadius } : {})
+          }
+        }));
       });
     }
     onClose();

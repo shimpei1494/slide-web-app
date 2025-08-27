@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useAtom, useAtomValue } from 'jotai';
-import { editingTextIdAtom, editingTextValueAtom, editingTextPositionAtom, currentSlideIdAtom, documentAtom } from '../state/atoms';
+import { useAtom, useAtomValue, useSetAtom } from 'jotai';
+import { editingTextIdAtom, editingTextValueAtom, editingTextPositionAtom, currentSlideIdAtom, documentAtom, textDefaultsAtom } from '../state/atoms';
 import { updateElement } from '../domain/actions';
 import type { TextElement } from '../domain/models';
 
@@ -14,6 +14,7 @@ const TextToolbar: React.FC<TextToolbarProps> = ({ onClose }) => {
   const position = useAtomValue(editingTextPositionAtom);
   const currentSlideId = useAtomValue(currentSlideIdAtom);
   const document = useAtomValue(documentAtom);
+  const setTextDefaults = useSetAtom(textDefaultsAtom);
   
   const [fontSize, setFontSize] = useState(16);
   const [fontFamily, setFontFamily] = useState('Arial');
@@ -46,6 +47,17 @@ const TextToolbar: React.FC<TextToolbarProps> = ({ onClose }) => {
         textEl.font.color = fontColor;
         textEl.font.weight = fontWeight;
         textEl.align = textAlign;
+        
+        // テキストのデフォルト設定を更新
+        setTextDefaults({
+          font: {
+            family: fontFamily,
+            size: fontSize,
+            color: fontColor,
+            weight: fontWeight
+          },
+          align: textAlign
+        });
       });
     }
     onClose();

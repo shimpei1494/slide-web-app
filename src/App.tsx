@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useSetAtom, useAtom, useAtomValue } from 'jotai';
 import { nanoid } from 'nanoid';
-import { documentAtom, currentSlideIdAtom, selectionAtom } from './state/atoms';
+import { documentAtom, currentSlideIdAtom, selectionAtom, shapeDefaultsAtom, textDefaultsAtom } from './state/atoms';
 import { addElement, undo, redo } from './domain/actions';
 import { useHotkeys } from './hooks/useHotkeys';
 import CanvasStage from './components/CanvasStage';
@@ -13,6 +13,8 @@ function App() {
   const [currentSlideId, setCurrentSlideId] = useAtom(currentSlideIdAtom);
   const setSelection = useSetAtom(selectionAtom);
   const selection = useAtomValue(selectionAtom);
+  const shapeDefaults = useAtomValue(shapeDefaultsAtom);
+  const textDefaults = useAtomValue(textDefaultsAtom);
   
   useHotkeys();
 
@@ -41,6 +43,7 @@ function App() {
   const addRectangle = () => {
     if (!currentSlideId) return;
     
+    const defaults = shapeDefaults.rect;
     const rectangle: ShapeElement = {
       id: nanoid(),
       type: 'shape',
@@ -50,8 +53,9 @@ function App() {
       w: 200,
       h: 150,
       z: Date.now(),
-      fill: { color: '#3b82f6' },
-      stroke: { color: '#1e40af', width: 2 },
+      fill: defaults.fill,
+      stroke: defaults.stroke,
+      cornerRadius: defaults.cornerRadius,
     };
 
     addElement(currentSlideId, rectangle);
@@ -69,11 +73,8 @@ function App() {
       w: 300,
       h: 100,
       z: Date.now(),
-      font: {
-        family: 'Arial',
-        size: 24,
-        color: '#000000'
-      },
+      font: textDefaults.font,
+      align: textDefaults.align,
     };
 
     addElement(currentSlideId, textElement);
@@ -82,6 +83,7 @@ function App() {
   const addCircle = () => {
     if (!currentSlideId) return;
     
+    const defaults = shapeDefaults.ellipse;
     const circle: ShapeElement = {
       id: nanoid(),
       type: 'shape',
@@ -91,8 +93,8 @@ function App() {
       w: 150,
       h: 150,
       z: Date.now(),
-      fill: { color: '#ef4444' },
-      stroke: { color: '#dc2626', width: 2 },
+      fill: defaults.fill,
+      stroke: defaults.stroke,
     };
 
     addElement(currentSlideId, circle);
@@ -101,6 +103,7 @@ function App() {
   const addTriangle = () => {
     if (!currentSlideId) return;
     
+    const defaults = shapeDefaults.triangle;
     const triangle: ShapeElement = {
       id: nanoid(),
       type: 'shape',
@@ -110,8 +113,8 @@ function App() {
       w: 120,
       h: 100,
       z: Date.now(),
-      fill: { color: '#10b981' },
-      stroke: { color: '#059669', width: 2 },
+      fill: defaults.fill,
+      stroke: defaults.stroke,
     };
 
     addElement(currentSlideId, triangle);
@@ -120,6 +123,7 @@ function App() {
   const addArrow = () => {
     if (!currentSlideId) return;
     
+    const defaults = shapeDefaults.arrow;
     const arrow: ShapeElement = {
       id: nanoid(),
       type: 'shape',
@@ -129,8 +133,8 @@ function App() {
       w: 200,
       h: 80,
       z: Date.now(),
-      fill: { color: '#f59e0b' },
-      stroke: { color: '#d97706', width: 2 },
+      fill: defaults.fill,
+      stroke: defaults.stroke,
     };
 
     addElement(currentSlideId, arrow);
@@ -139,6 +143,7 @@ function App() {
   const addLine = () => {
     if (!currentSlideId) return;
     
+    const defaults = shapeDefaults.line;
     const line: ShapeElement = {
       id: nanoid(),
       type: 'shape',
@@ -148,8 +153,8 @@ function App() {
       w: 150,
       h: 3,
       z: Date.now(),
-      fill: { color: '#6b7280' },
-      stroke: { color: '#374151', width: 3 },
+      fill: defaults.fill,
+      stroke: defaults.stroke,
     };
 
     addElement(currentSlideId, line);
