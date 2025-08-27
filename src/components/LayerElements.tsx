@@ -181,12 +181,17 @@ const LayerElements: React.FC<LayerElementsProps> = ({ elements, stageWidth, sta
             />
           );
         } else if (shape.shape === 'arrow') {
+          // 矢印の先端サイズを固定値で計算
+          const fixedPointerLength = 20;
+          const fixedPointerWidth = Math.min(element.h * 0.8, 16);
+          const lineLength = Math.max(fixedPointerLength + 10, element.w - fixedPointerLength);
+          
           return (
             <Arrow
               {...baseProps}
-              points={[0, element.h / 2, element.w * 0.7, element.h / 2]}
-              pointerLength={element.w * 0.3}
-              pointerWidth={element.h * 0.6}
+              points={[0, element.h / 2, lineLength, element.h / 2]}
+              pointerLength={fixedPointerLength}
+              pointerWidth={fixedPointerWidth}
               fill={fillColor}
               stroke={strokeColor}
               strokeWidth={strokeWidth}

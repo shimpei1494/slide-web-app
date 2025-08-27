@@ -57,8 +57,35 @@ const TransformerOverlay: React.FC = () => {
           element.x = node.x();
           element.y = node.y();
         });
-      } else if (node instanceof Konva.Rect || node instanceof Konva.Ellipse) {
-        // 図形ノードの場合：従来通りのスケーリング
+      } else if (node instanceof Konva.Arrow) {
+        // 矢印の場合：先端サイズを固定して線の長さのみ変更
+        const width = Math.max(20, node.width() * scaleX);
+        const height = Math.max(5, node.height() * scaleY);
+        
+        // 矢印の先端サイズを固定値で計算
+        const fixedPointerLength = 20; // 固定の先端長さ
+        const fixedPointerWidth = Math.min(height * 0.8, 16); // 固定の先端幅（最大16px）
+        
+        // 矢印のポイントと先端サイズを再計算
+        const lineLength = Math.max(fixedPointerLength + 10, width - fixedPointerLength);
+        node.points([0, height / 2, lineLength, height / 2]);
+        node.pointerLength(fixedPointerLength);
+        node.pointerWidth(fixedPointerWidth);
+        
+        node.width(width);
+        node.height(height);
+        node.scaleX(1);
+        node.scaleY(1);
+        
+        // データモデルも更新
+        updateElement(currentSlideId, elementId, (element) => {
+          element.w = width;
+          element.h = height;
+          element.x = node.x();
+          element.y = node.y();
+        });
+      } else if (node instanceof Konva.Rect || node instanceof Konva.Ellipse || node instanceof Konva.RegularPolygon || node instanceof Konva.Line) {
+        // その他の図形ノードの場合：従来通りのスケーリング
         const width = Math.max(1, node.width() * scaleX);
         const height = Math.max(1, node.height() * scaleY);
         
