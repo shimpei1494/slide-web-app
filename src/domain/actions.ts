@@ -9,17 +9,27 @@ export function updateElement(slideId: string, elId: string, updater: (e: any) =
   const doc = store.get(documentAtom);
   if (!doc) return;
 
+  console.log('updateElement called:', { slideId, elId });
+  
   const [next, patches, inversePatches] = produceWithPatches(doc, draft => {
     const slide = draft.slides.find(s => s.id === slideId);
-    if (!slide) return;
+    if (!slide) {
+      console.log('Slide not found:', slideId);
+      return;
+    }
     
     const idx = slide.elements.findIndex(e => e.id === elId);
     if (idx >= 0) {
+      console.log('Before update:', slide.elements[idx]);
       updater(slide.elements[idx]);
+      console.log('After update:', slide.elements[idx]);
+    } else {
+      console.log('Element not found:', elId);
     }
     draft.updatedAt = new Date().toISOString();
   });
 
+  console.log('Setting new document state');
   store.set(documentAtom, next);
   store.set(historyPastAtom, p => [...p, { patches, inversePatches }]);
   store.set(historyFutureAtom, []);

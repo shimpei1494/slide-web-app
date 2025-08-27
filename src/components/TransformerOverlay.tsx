@@ -1,12 +1,14 @@
 import React, { useEffect, useRef } from 'react';
 import { Transformer } from 'react-konva';
 import { useAtomValue } from 'jotai';
-import { selectionAtom } from '../state/atoms';
+import { selectionAtom, currentSlideIdAtom } from '../state/atoms';
+import { updateElement } from '../domain/actions';
 import Konva from 'konva';
 
 const TransformerOverlay: React.FC = () => {
   const transformerRef = useRef<Konva.Transformer>(null);
   const selection = useAtomValue(selectionAtom);
+  const currentSlideId = useAtomValue(currentSlideIdAtom);
 
   useEffect(() => {
     const transformer = transformerRef.current;
@@ -29,14 +31,34 @@ const TransformerOverlay: React.FC = () => {
 
   const handleTransformEnd = () => {
     const transformer = transformerRef.current;
-    if (!transformer) return;
+    if (!transformer || !currentSlideId) return;
 
     const nodes = transformer.nodes();
     nodes.forEach((node) => {
       const scaleX = node.scaleX();
       const scaleY = node.scaleY();
+      const elementId = node.id();
       
-      if (node instanceof Konva.Rect || node instanceof Konva.Ellipse) {
+      if (node instanceof Konva.Text) {
+        // テキストノードの場合：フォントサイズは変更せず、ボックスサイズのみ変更
+        const newWidth = Math.max(50, node.width() * scaleX);
+        const newHeight = Math.max(20, node.height() * scaleY);
+        
+        // Konvaノードのサイズを更新
+        node.width(newWidth);
+        node.height(newHeight);
+        node.scaleX(1);
+        node.scaleY(1);
+        
+        // データモデルも更新
+        updateElement(currentSlideId, elementId, (element) => {
+          element.w = newWidth;
+          element.h = newHeight;
+          element.x = node.x();
+          element.y = node.y();
+        });
+      } else if (node instanceof Konva.Rect || node instanceof Konva.Ellipse) {
+        // 図形ノードの場合：従来通りのスケーリング
         const width = Math.max(1, node.width() * scaleX);
         const height = Math.max(1, node.height() * scaleY);
         
@@ -44,6 +66,14 @@ const TransformerOverlay: React.FC = () => {
         node.height(height);
         node.scaleX(1);
         node.scaleY(1);
+        
+        // データモデルも更新
+        updateElement(currentSlideId, elementId, (element) => {
+          element.w = width;
+          element.h = height;
+          element.x = node.x();
+          element.y = node.y();
+        });
       }
     });
   };

@@ -65,12 +65,12 @@ function App() {
       text: 'Sample Text',
       x: 300,
       y: 300,
-      w: 200,
-      h: 50,
+      w: 300,
+      h: 100,
       z: Date.now(),
       font: {
         family: 'Arial',
-        size: 32,
+        size: 24,
         color: '#000000'
       },
     };

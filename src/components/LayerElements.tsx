@@ -1,7 +1,7 @@
 import React from 'react';
 import { Rect, Ellipse, Text } from 'react-konva';
 import { useSetAtom, useAtomValue } from 'jotai';
-import { selectionAtom, currentSlideIdAtom } from '../state/atoms';
+import { selectionAtom, currentSlideIdAtom, editingTextIdAtom, editingTextValueAtom, editingTextPositionAtom } from '../state/atoms';
 import { updateElement } from '../domain/actions';
 import type { Element, ShapeElement, TextElement } from '../domain/models';
 
@@ -12,6 +12,9 @@ interface LayerElementsProps {
 const LayerElements: React.FC<LayerElementsProps> = ({ elements }) => {
   const setSelection = useSetAtom(selectionAtom);
   const currentSlideId = useAtomValue(currentSlideIdAtom);
+  const setEditingTextId = useSetAtom(editingTextIdAtom);
+  const setEditingTextValue = useSetAtom(editingTextValueAtom);
+  const setEditingTextPosition = useSetAtom(editingTextPositionAtom);
   const sortedElements = [...elements].sort((a, b) => a.z - b.z);
 
   const handleElementClick = (elementId: string, e: any) => {
@@ -34,6 +37,29 @@ const LayerElements: React.FC<LayerElementsProps> = ({ elements }) => {
     updateElement(currentSlideId, elementId, (element) => {
       element.x = node.x();
       element.y = node.y();
+    });
+  };
+
+  const handleTextDoubleClick = (element: TextElement, e: any) => {
+    e.cancelBubble = true;
+    const stage = e.target.getStage();
+    const stageRect = stage.container().getBoundingClientRect();
+    setEditingTextId(element.id);
+    setEditingTextValue(element.text);
+    
+    // ツールバーの高さを考慮して位置を調整
+    const toolbarHeight = 60;
+    const margin = 20;
+    let toolbarY = stageRect.top + element.y - toolbarHeight - margin;
+    
+    // 画面上部に出る場合は、テキストの下に配置
+    if (toolbarY < 0) {
+      toolbarY = stageRect.top + element.y + element.h + margin;
+    }
+    
+    setEditingTextPosition({
+      x: stageRect.left + element.x,
+      y: toolbarY
     });
   };
 
@@ -86,14 +112,23 @@ const LayerElements: React.FC<LayerElementsProps> = ({ elements }) => {
       
       case 'text': {
         const textEl = element as TextElement;
+        console.log('Rendering text element:', textEl.id, textEl.text);
         return (
           <Text
+            key={`${textEl.id}-${textEl.text}-${textEl.font.size}-${textEl.font.family}-${textEl.font.color}`}
             {...baseProps}
             text={textEl.text}
             fontSize={textEl.font.size}
             fontFamily={textEl.font.family}
             fill={textEl.font.color || '#000000'}
             align={textEl.align || 'left'}
+            fontWeight={textEl.font.weight || 400}
+            width={element.w}
+            height={element.h}
+            wrap="word"
+            verticalAlign="top"
+            onDblClick={(e: any) => handleTextDoubleClick(textEl, e)}
+            onDblTap={(e: any) => handleTextDoubleClick(textEl, e)}
           />
         );
       }
