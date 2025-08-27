@@ -1,5 +1,5 @@
 import React from 'react';
-import { Rect, Ellipse, Text, Line, RegularPolygon, Arrow } from 'react-konva';
+import { Rect, Ellipse, Text, Line, RegularPolygon, Arrow, Group } from 'react-konva';
 import { useSetAtom, useAtomValue } from 'jotai';
 import { selectionAtom, currentSlideIdAtom, editingTextIdAtom, editingTextValueAtom, editingTextPositionAtom, editingShapeIdAtom, editingShapePositionAtom } from '../state/atoms';
 import { updateElement } from '../domain/actions';
@@ -187,29 +187,89 @@ const LayerElements: React.FC<LayerElementsProps> = ({ elements, stageWidth, sta
           const lineLength = Math.max(fixedPointerLength + 10, element.w - fixedPointerLength);
           
           return (
-            <Arrow
+            <Group
               {...baseProps}
-              points={[0, element.h / 2, lineLength, element.h / 2]}
-              pointerLength={fixedPointerLength}
-              pointerWidth={fixedPointerWidth}
-              fill={fillColor}
-              stroke={strokeColor}
-              strokeWidth={strokeWidth}
-              onDblClick={(e: any) => handleShapeDoubleClick(shape, e)}
-              onDblTap={(e: any) => handleShapeDoubleClick(shape, e)}
-            />
+              onClick={(e: any) => {
+                e.cancelBubble = true;
+                handleElementClick(element.id, e);
+              }}
+              onTap={(e: any) => {
+                e.cancelBubble = true;
+                handleElementClick(element.id, e);
+              }}
+              onDblClick={(e: any) => {
+                e.cancelBubble = true;
+                handleShapeDoubleClick(shape, e);
+              }}
+              onDblTap={(e: any) => {
+                e.cancelBubble = true;
+                handleShapeDoubleClick(shape, e);
+              }}
+            >
+              {/* クリック判定用の透明な矩形 */}
+              <Rect
+                x={0}
+                y={0}
+                width={element.w}
+                height={element.h}
+                fill="transparent"
+                listening={true}
+              />
+              {/* 実際の矢印 */}
+              <Arrow
+                x={0}
+                y={0}
+                points={[0, element.h / 2, lineLength, element.h / 2]}
+                pointerLength={fixedPointerLength}
+                pointerWidth={fixedPointerWidth}
+                fill={fillColor}
+                stroke={strokeColor}
+                strokeWidth={strokeWidth}
+                listening={false}
+              />
+            </Group>
           );
         } else if (shape.shape === 'line') {
           return (
-            <Line
+            <Group
               {...baseProps}
-              points={[0, element.h / 2, element.w, element.h / 2]}
-              stroke={strokeColor || fillColor}
-              strokeWidth={strokeWidth || 2}
-              lineCap="round"
-              onDblClick={(e: any) => handleShapeDoubleClick(shape, e)}
-              onDblTap={(e: any) => handleShapeDoubleClick(shape, e)}
-            />
+              onClick={(e: any) => {
+                e.cancelBubble = true;
+                handleElementClick(element.id, e);
+              }}
+              onTap={(e: any) => {
+                e.cancelBubble = true;
+                handleElementClick(element.id, e);
+              }}
+              onDblClick={(e: any) => {
+                e.cancelBubble = true;
+                handleShapeDoubleClick(shape, e);
+              }}
+              onDblTap={(e: any) => {
+                e.cancelBubble = true;
+                handleShapeDoubleClick(shape, e);
+              }}
+            >
+              {/* クリック判定用の透明な矩形 */}
+              <Rect
+                x={0}
+                y={0}
+                width={element.w}
+                height={Math.max(element.h, 10)}
+                fill="transparent"
+                listening={true}
+              />
+              {/* 実際の線 */}
+              <Line
+                x={0}
+                y={0}
+                points={[0, element.h / 2, element.w, element.h / 2]}
+                stroke={strokeColor || fillColor}
+                strokeWidth={strokeWidth || 2}
+                lineCap="round"
+                listening={false}
+              />
+            </Group>
           );
         }
         break;

@@ -57,20 +57,30 @@ const TransformerOverlay: React.FC = () => {
           element.x = node.x();
           element.y = node.y();
         });
-      } else if (node instanceof Konva.Arrow) {
-        // 矢印の場合：先端サイズを固定して線の長さのみ変更
+      } else if (node instanceof Konva.Group) {
+        // Groupの場合（矢印や線）
         const width = Math.max(20, node.width() * scaleX);
         const height = Math.max(5, node.height() * scaleY);
         
-        // 矢印の先端サイズを固定値で計算
-        const fixedPointerLength = 20; // 固定の先端長さ
-        const fixedPointerWidth = Math.min(height * 0.8, 16); // 固定の先端幅（最大16px）
+        // Group内のArrowを探して更新
+        const arrow = node.findOne('Arrow') as Konva.Arrow;
+        if (arrow) {
+          // 矢印の先端サイズを固定値で計算
+          const fixedPointerLength = 20;
+          const fixedPointerWidth = Math.min(height * 0.8, 16);
+          const lineLength = Math.max(fixedPointerLength + 10, width - fixedPointerLength);
+          
+          arrow.points([0, height / 2, lineLength, height / 2]);
+          arrow.pointerLength(fixedPointerLength);
+          arrow.pointerWidth(fixedPointerWidth);
+        }
         
-        // 矢印のポイントと先端サイズを再計算
-        const lineLength = Math.max(fixedPointerLength + 10, width - fixedPointerLength);
-        node.points([0, height / 2, lineLength, height / 2]);
-        node.pointerLength(fixedPointerLength);
-        node.pointerWidth(fixedPointerWidth);
+        // Group内のクリック判定用Rectを更新
+        const clickRect = node.findOne('Rect') as Konva.Rect;
+        if (clickRect) {
+          clickRect.width(width);
+          clickRect.height(height);
+        }
         
         node.width(width);
         node.height(height);
@@ -84,7 +94,7 @@ const TransformerOverlay: React.FC = () => {
           element.x = node.x();
           element.y = node.y();
         });
-      } else if (node instanceof Konva.Rect || node instanceof Konva.Ellipse || node instanceof Konva.RegularPolygon || node instanceof Konva.Line) {
+      } else if (node instanceof Konva.Rect || node instanceof Konva.Ellipse || node instanceof Konva.RegularPolygon || node instanceof Konva.Line || node instanceof Konva.Arrow) {
         // その他の図形ノードの場合：従来通りのスケーリング
         const width = Math.max(1, node.width() * scaleX);
         const height = Math.max(1, node.height() * scaleY);
