@@ -14,6 +14,11 @@ export const editingTextPositionAtom = atom<{ x: number; y: number } | null>(nul
 export const editingShapeIdAtom = atom<string | null>(null);
 export const editingShapePositionAtom = atom<{ x: number; y: number } | null>(null);
 
+// インライン編集用のatoms
+export const inlineEditingTextIdAtom = atom<string | null>(null);
+export const inlineEditingElementAtom = atom<any>(null);
+export const inlineEditingPositionAtom = atom<{ x: number; y: number; width: number; height: number } | null>(null);
+
 // 図形タイプ別のデフォルト設定
 export interface ShapeDefaults {
   fill: { color: string };

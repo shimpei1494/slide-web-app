@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useAtom, useAtomValue, useSetAtom } from 'jotai';
-import { editingTextIdAtom, editingTextValueAtom, editingTextPositionAtom, currentSlideIdAtom, documentAtom, textDefaultsAtom } from '../state/atoms';
+import { useAtomValue, useSetAtom } from 'jotai';
+import { editingTextIdAtom, editingTextPositionAtom, currentSlideIdAtom, documentAtom, textDefaultsAtom } from '../state/atoms';
 import { updateElement } from '../domain/actions';
 import type { TextElement } from '../domain/models';
 
@@ -10,7 +10,6 @@ interface TextToolbarProps {
 
 const TextToolbar: React.FC<TextToolbarProps> = ({ onClose }) => {
   const editingTextId = useAtomValue(editingTextIdAtom);
-  const [textValue, setTextValue] = useAtom(editingTextValueAtom);
   const position = useAtomValue(editingTextPositionAtom);
   const currentSlideId = useAtomValue(currentSlideIdAtom);
   const document = useAtomValue(documentAtom);
@@ -27,7 +26,6 @@ const TextToolbar: React.FC<TextToolbarProps> = ({ onClose }) => {
       const slide = document.slides.find(s => s.id === currentSlideId);
       const textElement = slide?.elements.find(e => e.id === editingTextId) as TextElement;
       if (textElement) {
-        // textValueはatomで管理されているので設定しない
         setFontSize(textElement.font.size);
         setFontFamily(textElement.font.family);
         setFontColor(textElement.font.color || '#000000');
@@ -41,7 +39,7 @@ const TextToolbar: React.FC<TextToolbarProps> = ({ onClose }) => {
     if (editingTextId && currentSlideId) {
       updateElement(currentSlideId, editingTextId, (element) => {
         const textEl = element as TextElement;
-        textEl.text = textValue;
+        // textEl.text = textValue; // テキスト内容はインライン編集で更新されるのでここでは更新しない
         textEl.font.size = fontSize;
         textEl.font.family = fontFamily;
         textEl.font.color = fontColor;
@@ -70,7 +68,7 @@ const TextToolbar: React.FC<TextToolbarProps> = ({ onClose }) => {
   if (!position || !editingTextId) return null;
 
   // 画面右端に出ないように調整
-  const toolbarWidth = 600;
+  const toolbarWidth = 400;
   const adjustedX = Math.min(position.x, window.innerWidth - toolbarWidth - 20);
 
   return (
@@ -89,23 +87,9 @@ const TextToolbar: React.FC<TextToolbarProps> = ({ onClose }) => {
         gap: '8px',
         alignItems: 'center',
         fontSize: '14px',
-        minWidth: '600px'
+        minWidth: '400px'
       }}
     >
-      <input
-        type="text"
-        value={textValue}
-        onChange={(e) => setTextValue(e.target.value)}
-        placeholder="テキストを入力..."
-        style={{
-          border: '1px solid #ddd',
-          borderRadius: '4px',
-          padding: '6px 8px',
-          minWidth: '200px',
-          fontSize: '14px'
-        }}
-      />
-      
       <select
         value={fontFamily}
         onChange={(e) => setFontFamily(e.target.value)}

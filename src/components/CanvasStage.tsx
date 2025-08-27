@@ -1,12 +1,15 @@
 import React, { useRef, useState } from 'react';
 import { Stage, Layer } from 'react-konva';
 import { useAtomValue, useSetAtom } from 'jotai';
-import { documentAtom, currentSlideIdAtom, selectionAtom, editingTextIdAtom, editingTextValueAtom, editingTextPositionAtom, editingShapeIdAtom, editingShapePositionAtom } from '../state/atoms';
+import { documentAtom, currentSlideIdAtom, selectionAtom, editingTextIdAtom, editingTextValueAtom, editingTextPositionAtom, editingShapeIdAtom, editingShapePositionAtom, inlineEditingTextIdAtom, inlineEditingElementAtom, inlineEditingPositionAtom, textDefaultsAtom } from '../state/atoms';
+import { updateElement } from '../domain/actions';
 import LayerElements from './LayerElements';
 import TransformerOverlay from './TransformerOverlay';
 import TextToolbar from './TextToolbar';
 import ShapeToolbar from './ShapeToolbar';
+import InlineTextEditor from './InlineTextEditor';
 import GuideLines, { type GuideLine } from './GuideLines';
+import type { TextElement } from '../domain/models';
 
 interface CanvasStageProps {
   width: number;
@@ -25,6 +28,13 @@ const CanvasStage: React.FC<CanvasStageProps> = ({ width, height }) => {
   const editingShapeId = useAtomValue(editingShapeIdAtom);
   const setEditingShapeId = useSetAtom(editingShapeIdAtom);
   const setEditingShapePosition = useSetAtom(editingShapePositionAtom);
+  const inlineEditingTextId = useAtomValue(inlineEditingTextIdAtom);
+  const inlineEditingElement = useAtomValue(inlineEditingElementAtom);
+  const inlineEditingPosition = useAtomValue(inlineEditingPositionAtom);
+  const setInlineEditingTextId = useSetAtom(inlineEditingTextIdAtom);
+  const setInlineEditingElement = useSetAtom(inlineEditingElementAtom);
+  const setInlineEditingPosition = useSetAtom(inlineEditingPositionAtom);
+  const setTextDefaults = useSetAtom(textDefaultsAtom);
   
   const [guidelines, setGuidelines] = useState<GuideLine[]>([]);
 
@@ -44,6 +54,12 @@ const CanvasStage: React.FC<CanvasStageProps> = ({ width, height }) => {
         setEditingShapeId(null);
         setEditingShapePosition(null);
       }
+      // インラインテキスト編集モードを終了
+      if (inlineEditingTextId) {
+        setInlineEditingTextId(null);
+        setInlineEditingElement(null);
+        setInlineEditingPosition(null);
+      }
     }
   };
 
@@ -56,6 +72,47 @@ const CanvasStage: React.FC<CanvasStageProps> = ({ width, height }) => {
   const handleCloseShapeEditor = () => {
     setEditingShapeId(null);
     setEditingShapePosition(null);
+  };
+
+  const handleInlineTextSave = (newText: string) => {
+    if (inlineEditingTextId && currentSlideId && inlineEditingElement) {
+      updateElement(currentSlideId, inlineEditingTextId, (element) => {
+        const textEl = element as TextElement;
+        textEl.text = newText;
+        
+        // テキストのデフォルト設定を更新（フォント情報のみ）
+        setTextDefaults({
+          font: {
+            family: textEl.font.family,
+            size: textEl.font.size,
+            color: textEl.font.color || '#000000',
+            weight: textEl.font.weight || 400
+          },
+          align: textEl.align || 'left'
+        });
+      });
+    }
+    // インライン編集を終了
+    setInlineEditingTextId(null);
+    setInlineEditingElement(null);
+    setInlineEditingPosition(null);
+    
+    // TextToolbarも閉じる（オプション）
+    // setEditingTextId(null);
+    // setEditingTextValue('');
+    // setEditingTextPosition(null);
+  };
+
+  const handleInlineTextCancel = () => {
+    // インライン編集をキャンセル
+    setInlineEditingTextId(null);
+    setInlineEditingElement(null);
+    setInlineEditingPosition(null);
+    
+    // TextToolbarも閉じる（オプション）
+    // setEditingTextId(null);
+    // setEditingTextValue('');
+    // setEditingTextPosition(null);
   };
 
   return (
@@ -87,6 +144,14 @@ const CanvasStage: React.FC<CanvasStageProps> = ({ width, height }) => {
       )}
       {editingShapeId && (
         <ShapeToolbar onClose={handleCloseShapeEditor} />
+      )}
+      {inlineEditingTextId && inlineEditingElement && inlineEditingPosition && (
+        <InlineTextEditor 
+          element={inlineEditingElement}
+          position={inlineEditingPosition}
+          onSave={handleInlineTextSave}
+          onCancel={handleInlineTextCancel}
+        />
       )}
     </div>
   );

@@ -1,10 +1,11 @@
 import React from 'react';
 import { Rect, Ellipse, Text, Line, RegularPolygon, Arrow, Group } from 'react-konva';
 import { useSetAtom, useAtomValue } from 'jotai';
-import { selectionAtom, currentSlideIdAtom, editingTextIdAtom, editingTextValueAtom, editingTextPositionAtom, editingShapeIdAtom, editingShapePositionAtom } from '../state/atoms';
+import { selectionAtom, currentSlideIdAtom, editingTextIdAtom, editingTextValueAtom, editingTextPositionAtom, editingShapeIdAtom, editingShapePositionAtom, inlineEditingTextIdAtom, inlineEditingElementAtom, inlineEditingPositionAtom } from '../state/atoms';
 import { updateElement } from '../domain/actions';
 import type { Element, ShapeElement, TextElement } from '../domain/models';
 import { getLineGuideStops, getObjectSnappingEdges, getGuides, convertToGuideLines, applySnap } from '../utils/snapUtils';
+// import { convertStageToDOM } from '../utils/coordinateUtils'; // 使用しないためコメントアウト
 import type { GuideLine } from './GuideLines';
 import Konva from 'konva';
 
@@ -23,6 +24,10 @@ const LayerElements: React.FC<LayerElementsProps> = ({ elements, stageWidth, sta
   const setEditingTextPosition = useSetAtom(editingTextPositionAtom);
   const setEditingShapeId = useSetAtom(editingShapeIdAtom);
   const setEditingShapePosition = useSetAtom(editingShapePositionAtom);
+  const setInlineEditingTextId = useSetAtom(inlineEditingTextIdAtom);
+  const setInlineEditingElement = useSetAtom(inlineEditingElementAtom);
+  const setInlineEditingPosition = useSetAtom(inlineEditingPositionAtom);
+  const inlineEditingTextId = useAtomValue(inlineEditingTextIdAtom);
   const sortedElements = [...elements].sort((a, b) => a.z - b.z);
 
   const handleElementClick = (elementId: string, e: any) => {
@@ -73,26 +78,47 @@ const LayerElements: React.FC<LayerElementsProps> = ({ elements, stageWidth, sta
 
   const handleTextDoubleClick = (element: TextElement, e: any) => {
     e.cancelBubble = true;
-    const stage = e.target.getStage();
-    const stageRect = stage.container().getBoundingClientRect();
+    const textNode = e.target as Konva.Text;
+    const stage = textNode.getStage();
+    if (!stage) return;
+    
+    // テキストノードの正確な位置を取得
+    const textPosition = textNode.absolutePosition();
+    const stageContainer = stage.container();
+    const containerRect = stageContainer.getBoundingClientRect();
+    
+    // DOM座標での位置を計算
+    const domPosition = {
+      x: containerRect.left + textPosition.x * stage.scaleX(),
+      y: containerRect.top + textPosition.y * stage.scaleY(),
+      width: element.w * stage.scaleX(),
+      height: element.h * stage.scaleY()
+    };
+    
+    // インライン編集を開始
+    setInlineEditingTextId(element.id);
+    setInlineEditingElement(element);
+    setInlineEditingPosition(domPosition);
+    
+    // 同時にTextToolbarも表示（フォント設定用）
     setEditingTextId(element.id);
     setEditingTextValue(element.text);
     
-    // ツールバーの高さを考慮して位置を調整
     const toolbarHeight = 60;
     const margin = 20;
-    let toolbarY = stageRect.top + element.y - toolbarHeight - margin;
+    let toolbarY = containerRect.top + textPosition.y * stage.scaleY() - toolbarHeight - margin;
     
-    // 画面上部に出る場合は、テキストの下に配置
     if (toolbarY < 0) {
-      toolbarY = stageRect.top + element.y + element.h + margin;
+      toolbarY = containerRect.top + textPosition.y * stage.scaleY() + element.h * stage.scaleY() + margin;
     }
     
     setEditingTextPosition({
-      x: stageRect.left + element.x,
+      x: containerRect.left + textPosition.x * stage.scaleX(),
       y: toolbarY
     });
   };
+  
+  // 右クリックハンドラは不要に（ダブルクリックで統一）
 
   const handleShapeDoubleClick = (element: ShapeElement, e: any) => {
     e.cancelBubble = true;
@@ -277,10 +303,13 @@ const LayerElements: React.FC<LayerElementsProps> = ({ elements, stageWidth, sta
       
       case 'text': {
         const textEl = element as TextElement;
+        // インライン編集中のテキストは非表示に
+        const isInlineEditing = inlineEditingTextId === textEl.id;
         return (
           <Text
             key={`${textEl.id}-${textEl.text}-${textEl.font.size}-${textEl.font.family}-${textEl.font.color}`}
             {...baseProps}
+            opacity={isInlineEditing ? 0 : (baseProps.opacity || 1)}
             text={textEl.text}
             fontSize={textEl.font.size}
             fontFamily={textEl.font.family}
