@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { useSetAtom, useAtom } from 'jotai';
+import { useSetAtom, useAtom, useAtomValue } from 'jotai';
 import { nanoid } from 'nanoid';
 import { documentAtom, currentSlideIdAtom, selectionAtom } from './state/atoms';
 import { addElement, undo, redo } from './domain/actions';
@@ -12,6 +12,7 @@ function App() {
   const setDocument = useSetAtom(documentAtom);
   const [currentSlideId, setCurrentSlideId] = useAtom(currentSlideIdAtom);
   const setSelection = useSetAtom(selectionAtom);
+  const selection = useAtomValue(selectionAtom);
   
   useHotkeys();
 
@@ -97,6 +98,10 @@ function App() {
     addElement(currentSlideId, circle);
   };
 
+  const clearSelection = () => {
+    setSelection([]);
+  };
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
       <div style={{ padding: '10px', borderBottom: '1px solid #ccc', display: 'flex', gap: '10px' }}>
@@ -107,7 +112,13 @@ function App() {
         <button onClick={undo}>Undo (Ctrl+Z)</button>
         <button onClick={redo}>Redo (Ctrl+Shift+Z)</button>
         <div style={{ width: '1px', backgroundColor: '#ccc' }} />
-        <button onClick={() => setSelection([])}>Clear Selection</button>
+        <button 
+          onClick={clearSelection}
+          disabled={selection.length === 0}
+          style={{ opacity: selection.length === 0 ? 0.5 : 1 }}
+        >
+          Clear Selection ({selection.length})
+        </button>
       </div>
       <div style={{ flex: 1, overflow: 'hidden' }}>
         <CanvasStage width={1200} height={800} />

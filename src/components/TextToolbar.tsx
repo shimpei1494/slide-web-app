@@ -38,26 +38,14 @@ const TextToolbar: React.FC<TextToolbarProps> = ({ onClose }) => {
 
   const handleSave = () => {
     if (editingTextId && currentSlideId) {
-      console.log('Saving text:', {
-        textValue,
-        editingTextId,
-        currentSlideId,
-        fontSize,
-        fontFamily,
-        fontColor,
-        fontWeight,
-        textAlign
-      });
       updateElement(currentSlideId, editingTextId, (element) => {
         const textEl = element as TextElement;
-        console.log('Before update:', textEl.text);
         textEl.text = textValue;
         textEl.font.size = fontSize;
         textEl.font.family = fontFamily;
         textEl.font.color = fontColor;
         textEl.font.weight = fontWeight;
         textEl.align = textAlign;
-        console.log('After update:', textEl.text);
       });
     }
     onClose();
