@@ -9,7 +9,7 @@ interface TextToolbarProps {
 }
 
 const TextToolbar: React.FC<TextToolbarProps> = ({ onClose }) => {
-  const [editingTextId, setEditingTextId] = useAtom(editingTextIdAtom);
+  const editingTextId = useAtomValue(editingTextIdAtom);
   const [textValue, setTextValue] = useAtom(editingTextValueAtom);
   const position = useAtomValue(editingTextPositionAtom);
   const currentSlideId = useAtomValue(currentSlideIdAtom);
