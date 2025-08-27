@@ -4,7 +4,7 @@ import type { TextElement } from '../domain/models';
 interface InlineTextEditorProps {
   element: TextElement;
   position: { x: number; y: number; width: number; height: number };
-  onSave: (newText: string) => void;
+  onSave: (newText: string, newHeight?: number) => void;
   onCancel: () => void;
 }
 
@@ -15,6 +15,7 @@ const InlineTextEditor: React.FC<InlineTextEditorProps> = ({
   onCancel
 }) => {
   const [text, setText] = useState(element.text);
+  const [currentHeight, setCurrentHeight] = useState(position.height);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -39,7 +40,9 @@ const InlineTextEditor: React.FC<InlineTextEditorProps> = ({
   };
 
   const handleSave = () => {
-    onSave(text);
+    // 高さが元のサイズより大きくなった場合は新しい高さを渡す
+    const newHeightInStage = currentHeight / (position.height / element.h);
+    onSave(text, newHeightInStage > element.h ? newHeightInStage : undefined);
   };
 
   const handleBlur = () => {
@@ -48,13 +51,17 @@ const InlineTextEditor: React.FC<InlineTextEditorProps> = ({
   };
 
   // テキストボックスのスタイルをKonvaのTextに完全に合わせる
+  const scaledFontSize = element.font.size * (position.width / element.w);
+  // KonvaのTextと同じ行間に調整する
+  const lineHeight = element.font.lineHeight || 1;
+  
   const textStyle: React.CSSProperties = {
     position: 'absolute',
-    left: position.x,
-    top: position.y,
-    width: position.width,
-    minHeight: position.height,
-    fontSize: element.font.size * (position.width / element.w), // スケール調整
+    left: position.x - 1, // border分を調整
+    top: position.y - 1,  // border分を調整
+    width: position.width + 2, // border分を調整
+    minHeight: currentHeight + 2, // border分を調整
+    fontSize: scaledFontSize,
     fontFamily: element.font.family,
     fontWeight: element.font.weight || 400,
     color: element.font.color || '#000000',
@@ -67,21 +74,33 @@ const InlineTextEditor: React.FC<InlineTextEditorProps> = ({
     resize: 'none',
     outline: 'none',
     overflow: 'hidden',
-    lineHeight: '1.2',
+    lineHeight: lineHeight.toString(),
     zIndex: 1001,
     boxSizing: 'border-box',
-    transform: 'none'
+    transform: 'none',
+    verticalAlign: 'top'
   };
 
   // テキストの長さに応じて高さを自動調整
   const handleInput = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setText(e.target.value);
     
-    // 高さの自動調整（スケール考慮）
+    // 高さの自動調整（行間を考慮）
     const textarea = e.target;
     textarea.style.height = 'auto';
+    
+    // Konvaと同じ行間計算を使用
+    const lines = e.target.value.split('\n').length;
+    const lineHeightPx = scaledFontSize * lineHeight;
+    const calculatedHeight = lines * lineHeightPx;
     const minHeight = position.height;
-    textarea.style.height = `${Math.max(minHeight, textarea.scrollHeight)}px`;
+    
+    // scrollHeightは使わずに計算値を優先（Konvaとの一貫性のため）
+    const newHeight = Math.max(minHeight, calculatedHeight);
+    textarea.style.height = `${newHeight}px`;
+    
+    // 現在の高さを状態に保存
+    setCurrentHeight(newHeight);
   };
 
   return (

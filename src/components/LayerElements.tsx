@@ -318,6 +318,7 @@ const LayerElements: React.FC<LayerElementsProps> = ({ elements, stageWidth, sta
             fontWeight={textEl.font.weight || 400}
             width={element.w}
             height={element.h}
+            lineHeight={textEl.font.lineHeight || 1}
             wrap="word"
             verticalAlign="top"
             onDblClick={(e: any) => handleTextDoubleClick(textEl, e)}

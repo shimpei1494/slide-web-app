@@ -74,11 +74,16 @@ const CanvasStage: React.FC<CanvasStageProps> = ({ width, height }) => {
     setEditingShapePosition(null);
   };
 
-  const handleInlineTextSave = (newText: string) => {
+  const handleInlineTextSave = (newText: string, newHeight?: number) => {
     if (inlineEditingTextId && currentSlideId && inlineEditingElement) {
       updateElement(currentSlideId, inlineEditingTextId, (element) => {
         const textEl = element as TextElement;
         textEl.text = newText;
+        
+        // 高さが変更された場合は更新
+        if (newHeight && newHeight > textEl.h) {
+          textEl.h = Math.ceil(newHeight);
+        }
         
         // テキストのデフォルト設定を更新（フォント情報のみ）
         setTextDefaults({
