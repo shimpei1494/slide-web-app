@@ -35,40 +35,45 @@ const TextToolbar: React.FC<TextToolbarProps> = ({ onClose }) => {
     }
   }, [editingTextId, currentSlideId, document]);
 
-  const handleSave = () => {
+  const updateTextElement = (updates: Partial<{ fontSize: number; fontFamily: string; fontColor: string; fontWeight: number; textAlign: 'left' | 'center' | 'right' }>) => {
     if (editingTextId && currentSlideId) {
       updateElement(currentSlideId, editingTextId, (element) => {
         const textEl = element as TextElement;
-        // textEl.text = textValue; // テキスト内容はインライン編集で更新されるのでここでは更新しない
-        textEl.font.size = fontSize;
-        textEl.font.family = fontFamily;
-        textEl.font.color = fontColor;
-        textEl.font.weight = fontWeight;
-        textEl.align = textAlign;
+        
+        if (updates.fontSize !== undefined) {
+          textEl.font.size = updates.fontSize;
+        }
+        if (updates.fontFamily !== undefined) {
+          textEl.font.family = updates.fontFamily;
+        }
+        if (updates.fontColor !== undefined) {
+          textEl.font.color = updates.fontColor;
+        }
+        if (updates.fontWeight !== undefined) {
+          textEl.font.weight = updates.fontWeight;
+        }
+        if (updates.textAlign !== undefined) {
+          textEl.align = updates.textAlign;
+        }
         
         // テキストのデフォルト設定を更新
         setTextDefaults({
           font: {
-            family: fontFamily,
-            size: fontSize,
-            color: fontColor,
-            weight: fontWeight
+            family: textEl.font.family,
+            size: textEl.font.size,
+            color: textEl.font.color || '#000000',
+            weight: textEl.font.weight || 400
           },
-          align: textAlign
+          align: textEl.align || 'left'
         });
       });
     }
-    onClose();
-  };
-
-  const handleCancel = () => {
-    onClose();
   };
 
   if (!position || !editingTextId) return null;
 
   // 画面右端に出ないように調整
-  const toolbarWidth = 400;
+  const toolbarWidth = 300;
   const adjustedX = Math.min(position.x, window.innerWidth - toolbarWidth - 20);
 
   return (
@@ -87,12 +92,15 @@ const TextToolbar: React.FC<TextToolbarProps> = ({ onClose }) => {
         gap: '8px',
         alignItems: 'center',
         fontSize: '14px',
-        minWidth: '400px'
+        minWidth: '300px'
       }}
     >
       <select
         value={fontFamily}
-        onChange={(e) => setFontFamily(e.target.value)}
+        onChange={(e) => {
+          setFontFamily(e.target.value);
+          updateTextElement({ fontFamily: e.target.value });
+        }}
         style={{ padding: '6px', border: '1px solid #ddd', borderRadius: '4px' }}
       >
         <option value="Arial">Arial</option>
@@ -105,7 +113,11 @@ const TextToolbar: React.FC<TextToolbarProps> = ({ onClose }) => {
       <input
         type="number"
         value={fontSize}
-        onChange={(e) => setFontSize(Number(e.target.value))}
+        onChange={(e) => {
+          const newSize = Number(e.target.value);
+          setFontSize(newSize);
+          updateTextElement({ fontSize: newSize });
+        }}
         min="8"
         max="72"
         style={{ width: '60px', padding: '6px', border: '1px solid #ddd', borderRadius: '4px' }}
@@ -114,13 +126,20 @@ const TextToolbar: React.FC<TextToolbarProps> = ({ onClose }) => {
       <input
         type="color"
         value={fontColor}
-        onChange={(e) => setFontColor(e.target.value)}
+        onChange={(e) => {
+          setFontColor(e.target.value);
+          updateTextElement({ fontColor: e.target.value });
+        }}
         style={{ width: '40px', height: '32px', border: '1px solid #ddd', borderRadius: '4px' }}
       />
 
       <select
         value={fontWeight}
-        onChange={(e) => setFontWeight(Number(e.target.value))}
+        onChange={(e) => {
+          const newWeight = Number(e.target.value);
+          setFontWeight(newWeight);
+          updateTextElement({ fontWeight: newWeight });
+        }}
         style={{ padding: '6px', border: '1px solid #ddd', borderRadius: '4px' }}
       >
         <option value={400}>Normal</option>
@@ -129,41 +148,17 @@ const TextToolbar: React.FC<TextToolbarProps> = ({ onClose }) => {
 
       <select
         value={textAlign}
-        onChange={(e) => setTextAlign(e.target.value as 'left' | 'center' | 'right')}
+        onChange={(e) => {
+          const newAlign = e.target.value as 'left' | 'center' | 'right';
+          setTextAlign(newAlign);
+          updateTextElement({ textAlign: newAlign });
+        }}
         style={{ padding: '6px', border: '1px solid #ddd', borderRadius: '4px' }}
       >
         <option value="left">Left</option>
         <option value="center">Center</option>
         <option value="right">Right</option>
       </select>
-
-      <button
-        onClick={handleSave}
-        style={{
-          background: '#007bff',
-          color: 'white',
-          border: 'none',
-          padding: '6px 12px',
-          borderRadius: '4px',
-          cursor: 'pointer'
-        }}
-      >
-        保存
-      </button>
-      
-      <button
-        onClick={handleCancel}
-        style={{
-          background: '#6c757d',
-          color: 'white',
-          border: 'none',
-          padding: '6px 12px',
-          borderRadius: '4px',
-          cursor: 'pointer'
-        }}
-      >
-        キャンセル
-      </button>
     </div>
   );
 };

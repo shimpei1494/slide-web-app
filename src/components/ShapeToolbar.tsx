@@ -35,38 +35,41 @@ const ShapeToolbar: React.FC<ShapeToolbarProps> = ({ onClose }) => {
     }
   }, [editingShapeId, currentSlideId, document]);
 
-  const handleSave = () => {
+  const updateShapeElement = (updates: Partial<{ fillColor: string; strokeColor: string; strokeWidth: number; cornerRadius: number }>) => {
     if (editingShapeId && currentSlideId) {
       updateElement(currentSlideId, editingShapeId, (element) => {
         const shapeEl = element as ShapeElement;
-        shapeEl.fill = { color: fillColor };
-        shapeEl.stroke = { color: strokeColor, width: strokeWidth };
-        if (shapeEl.shape === 'rect') {
-          shapeEl.cornerRadius = cornerRadius;
+        
+        if (updates.fillColor !== undefined) {
+          shapeEl.fill = { color: updates.fillColor };
+        }
+        if (updates.strokeColor !== undefined || updates.strokeWidth !== undefined) {
+          shapeEl.stroke = { 
+            color: updates.strokeColor ?? shapeEl.stroke?.color ?? '#1e40af', 
+            width: updates.strokeWidth ?? shapeEl.stroke?.width ?? 2 
+          };
+        }
+        if (updates.cornerRadius !== undefined && shapeEl.shape === 'rect') {
+          shapeEl.cornerRadius = updates.cornerRadius;
         }
         
         // デフォルト設定を更新
         setShapeDefaults(prev => ({
           ...prev,
           [shapeEl.shape]: {
-            fill: { color: fillColor },
-            stroke: { color: strokeColor, width: strokeWidth },
-            ...(shapeEl.shape === 'rect' ? { cornerRadius } : {})
+            fill: { color: shapeEl.fill?.color || fillColor },
+            stroke: { color: shapeEl.stroke?.color || strokeColor, width: shapeEl.stroke?.width || strokeWidth },
+            ...(shapeEl.shape === 'rect' ? { cornerRadius: shapeEl.cornerRadius || cornerRadius } : {})
           }
         }));
       });
     }
-    onClose();
-  };
-
-  const handleCancel = () => {
-    onClose();
   };
 
   if (!position || !editingShapeId) return null;
 
   // 画面右端に出ないように調整
-  const toolbarWidth = 500;
+  const toolbarWidth = 400;
   const adjustedX = Math.min(position.x, window.innerWidth - toolbarWidth - 20);
 
   return (
@@ -85,7 +88,7 @@ const ShapeToolbar: React.FC<ShapeToolbarProps> = ({ onClose }) => {
         gap: '8px',
         alignItems: 'center',
         fontSize: '14px',
-        minWidth: '500px'
+        minWidth: '400px'
       }}
     >
       <label style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -93,7 +96,10 @@ const ShapeToolbar: React.FC<ShapeToolbarProps> = ({ onClose }) => {
         <input
           type="color"
           value={fillColor}
-          onChange={(e) => setFillColor(e.target.value)}
+          onChange={(e) => {
+            setFillColor(e.target.value);
+            updateShapeElement({ fillColor: e.target.value });
+          }}
           style={{ width: '40px', height: '32px', border: '1px solid #ddd', borderRadius: '4px' }}
         />
       </label>
@@ -103,7 +109,10 @@ const ShapeToolbar: React.FC<ShapeToolbarProps> = ({ onClose }) => {
         <input
           type="color"
           value={strokeColor}
-          onChange={(e) => setStrokeColor(e.target.value)}
+          onChange={(e) => {
+            setStrokeColor(e.target.value);
+            updateShapeElement({ strokeColor: e.target.value });
+          }}
           style={{ width: '40px', height: '32px', border: '1px solid #ddd', borderRadius: '4px' }}
         />
       </label>
@@ -113,7 +122,11 @@ const ShapeToolbar: React.FC<ShapeToolbarProps> = ({ onClose }) => {
         <input
           type="number"
           value={strokeWidth}
-          onChange={(e) => setStrokeWidth(Number(e.target.value))}
+          onChange={(e) => {
+            const newWidth = Number(e.target.value);
+            setStrokeWidth(newWidth);
+            updateShapeElement({ strokeWidth: newWidth });
+          }}
           min="0"
           max="10"
           style={{ width: '60px', padding: '6px', border: '1px solid #ddd', borderRadius: '4px' }}
@@ -126,7 +139,11 @@ const ShapeToolbar: React.FC<ShapeToolbarProps> = ({ onClose }) => {
           <input
             type="number"
             value={cornerRadius}
-            onChange={(e) => setCornerRadius(Number(e.target.value))}
+            onChange={(e) => {
+              const newRadius = Number(e.target.value);
+              setCornerRadius(newRadius);
+              updateShapeElement({ cornerRadius: newRadius });
+            }}
             min="0"
             max="50"
             style={{ width: '60px', padding: '6px', border: '1px solid #ddd', borderRadius: '4px' }}
@@ -139,34 +156,6 @@ const ShapeToolbar: React.FC<ShapeToolbarProps> = ({ onClose }) => {
           線は色と太さのみ変更可能です
         </span>
       )}
-
-      <button
-        onClick={handleSave}
-        style={{
-          background: '#007bff',
-          color: 'white',
-          border: 'none',
-          padding: '6px 12px',
-          borderRadius: '4px',
-          cursor: 'pointer'
-        }}
-      >
-        保存
-      </button>
-      
-      <button
-        onClick={handleCancel}
-        style={{
-          background: '#6c757d',
-          color: 'white',
-          border: 'none',
-          padding: '6px 12px',
-          borderRadius: '4px',
-          cursor: 'pointer'
-        }}
-      >
-        キャンセル
-      </button>
     </div>
   );
 };
