@@ -26,8 +26,8 @@ const InlineTextEditor: React.FC<InlineTextEditorProps> = ({
   }, []);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      // Enterで保存（Shift+Enterは改行）
+    if (e.key === 'Enter' && e.ctrlKey) {
+      // Ctrl+Enterで保存
       e.preventDefault();
       handleSave();
     } else if (e.key === 'Escape') {
@@ -35,6 +35,7 @@ const InlineTextEditor: React.FC<InlineTextEditorProps> = ({
       e.preventDefault();
       onCancel();
     }
+    // 通常のEnterは改行として処理される（preventDefaultしない）
   };
 
   const handleSave = () => {
@@ -93,6 +94,8 @@ const InlineTextEditor: React.FC<InlineTextEditorProps> = ({
       style={textStyle}
       spellCheck={false}
       autoComplete="off"
+      placeholder="テキストを入力... (Ctrl+Enterで確定、Escapeでキャンセル)"
+      title="Enter: 改行, Ctrl+Enter: 確定, Escape: キャンセル"
     />
   );
 };
