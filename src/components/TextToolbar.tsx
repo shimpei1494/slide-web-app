@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { editingTextIdAtom, editingTextPositionAtom, currentSlideIdAtom, documentAtom, textDefaultsAtom } from '../state/atoms';
-import { updateElement } from '../domain/actions';
+import { updateElement, bringToFront, sendToBack, bringForward, sendBackward } from '../domain/actions';
 import type { TextElement } from '../domain/models';
 
 interface TextToolbarProps {
@@ -73,7 +73,7 @@ const TextToolbar: React.FC<TextToolbarProps> = ({ onClose }) => {
   if (!position || !editingTextId) return null;
 
   // 画面右端に出ないように調整
-  const toolbarWidth = 300;
+  const toolbarWidth = 600;
   const adjustedX = Math.min(position.x, window.innerWidth - toolbarWidth - 20);
 
   return (
@@ -92,7 +92,7 @@ const TextToolbar: React.FC<TextToolbarProps> = ({ onClose }) => {
         gap: '8px',
         alignItems: 'center',
         fontSize: '14px',
-        minWidth: '300px'
+        minWidth: '600px'
       }}
     >
       <select
@@ -159,6 +159,69 @@ const TextToolbar: React.FC<TextToolbarProps> = ({ onClose }) => {
         <option value="center">Center</option>
         <option value="right">Right</option>
       </select>
+
+      <div style={{ borderLeft: '1px solid #ddd', paddingLeft: '8px', marginLeft: '8px' }}>
+        <span style={{ fontSize: '12px', color: '#666', marginRight: '8px' }}>レイヤー:</span>
+        <button
+          onClick={() => currentSlideId && editingTextId && bringToFront(currentSlideId, editingTextId)}
+          style={{
+            background: '#f8f9fa',
+            border: '1px solid #ddd',
+            borderRadius: '4px',
+            padding: '4px 8px',
+            fontSize: '12px',
+            cursor: 'pointer',
+            marginRight: '2px'
+          }}
+          title="最前面に移動"
+        >
+          最前面
+        </button>
+        <button
+          onClick={() => currentSlideId && editingTextId && bringForward(currentSlideId, editingTextId)}
+          style={{
+            background: '#f8f9fa',
+            border: '1px solid #ddd',
+            borderRadius: '4px',
+            padding: '4px 8px',
+            fontSize: '12px',
+            cursor: 'pointer',
+            marginRight: '2px'
+          }}
+          title="前面に移動"
+        >
+          前面
+        </button>
+        <button
+          onClick={() => currentSlideId && editingTextId && sendBackward(currentSlideId, editingTextId)}
+          style={{
+            background: '#f8f9fa',
+            border: '1px solid #ddd',
+            borderRadius: '4px',
+            padding: '4px 8px',
+            fontSize: '12px',
+            cursor: 'pointer',
+            marginRight: '2px'
+          }}
+          title="背面に移動"
+        >
+          背面
+        </button>
+        <button
+          onClick={() => currentSlideId && editingTextId && sendToBack(currentSlideId, editingTextId)}
+          style={{
+            background: '#f8f9fa',
+            border: '1px solid #ddd',
+            borderRadius: '4px',
+            padding: '4px 8px',
+            fontSize: '12px',
+            cursor: 'pointer'
+          }}
+          title="最背面に移動"
+        >
+          最背面
+        </button>
+      </div>
     </div>
   );
 };

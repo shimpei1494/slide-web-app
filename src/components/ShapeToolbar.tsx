@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { editingShapeIdAtom, editingShapePositionAtom, currentSlideIdAtom, documentAtom, shapeDefaultsAtom } from '../state/atoms';
-import { updateElement } from '../domain/actions';
+import { updateElement, bringToFront, sendToBack, bringForward, sendBackward } from '../domain/actions';
 import type { ShapeElement } from '../domain/models';
 
 interface ShapeToolbarProps {
@@ -69,7 +69,7 @@ const ShapeToolbar: React.FC<ShapeToolbarProps> = ({ onClose }) => {
   if (!position || !editingShapeId) return null;
 
   // 画面右端に出ないように調整
-  const toolbarWidth = 400;
+  const toolbarWidth = 700;
   const adjustedX = Math.min(position.x, window.innerWidth - toolbarWidth - 20);
 
   return (
@@ -88,7 +88,7 @@ const ShapeToolbar: React.FC<ShapeToolbarProps> = ({ onClose }) => {
         gap: '8px',
         alignItems: 'center',
         fontSize: '14px',
-        minWidth: '400px'
+        minWidth: '700px'
       }}
     >
       <label style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -156,6 +156,69 @@ const ShapeToolbar: React.FC<ShapeToolbarProps> = ({ onClose }) => {
           線は色と太さのみ変更可能です
         </span>
       )}
+
+      <div style={{ borderLeft: '1px solid #ddd', paddingLeft: '8px', marginLeft: '8px' }}>
+        <span style={{ fontSize: '12px', color: '#666', marginRight: '8px' }}>レイヤー:</span>
+        <button
+          onClick={() => currentSlideId && editingShapeId && bringToFront(currentSlideId, editingShapeId)}
+          style={{
+            background: '#f8f9fa',
+            border: '1px solid #ddd',
+            borderRadius: '4px',
+            padding: '4px 8px',
+            fontSize: '12px',
+            cursor: 'pointer',
+            marginRight: '2px'
+          }}
+          title="最前面に移動"
+        >
+          最前面
+        </button>
+        <button
+          onClick={() => currentSlideId && editingShapeId && bringForward(currentSlideId, editingShapeId)}
+          style={{
+            background: '#f8f9fa',
+            border: '1px solid #ddd',
+            borderRadius: '4px',
+            padding: '4px 8px',
+            fontSize: '12px',
+            cursor: 'pointer',
+            marginRight: '2px'
+          }}
+          title="前面に移動"
+        >
+          前面
+        </button>
+        <button
+          onClick={() => currentSlideId && editingShapeId && sendBackward(currentSlideId, editingShapeId)}
+          style={{
+            background: '#f8f9fa',
+            border: '1px solid #ddd',
+            borderRadius: '4px',
+            padding: '4px 8px',
+            fontSize: '12px',
+            cursor: 'pointer',
+            marginRight: '2px'
+          }}
+          title="背面に移動"
+        >
+          背面
+        </button>
+        <button
+          onClick={() => currentSlideId && editingShapeId && sendToBack(currentSlideId, editingShapeId)}
+          style={{
+            background: '#f8f9fa',
+            border: '1px solid #ddd',
+            borderRadius: '4px',
+            padding: '4px 8px',
+            fontSize: '12px',
+            cursor: 'pointer'
+          }}
+          title="最背面に移動"
+        >
+          最背面
+        </button>
+      </div>
     </div>
   );
 };
