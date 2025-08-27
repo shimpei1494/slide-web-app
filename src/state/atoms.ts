@@ -1,5 +1,5 @@
 import { atom } from 'jotai';
-import type { Document } from '../domain/models';
+import type { Document, Element } from '../domain/models';
 
 export const documentAtom = atom<Document | null>(null);
 
@@ -80,3 +80,6 @@ export const textDefaultsAtom = atom<TextDefaults>({
   },
   align: 'left'
 });
+
+// コピー・ペースト用のatom
+export const clipboardAtom = atom<Element[]>([]);

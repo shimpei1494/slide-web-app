@@ -5,7 +5,7 @@ import { updateElement } from '../domain/actions';
 import type { TextElement } from '../domain/models';
 
 interface TextToolbarProps {
-  onClose: () => void;
+  onClose?: () => void; // オプションにして警告を回避
 }
 
 const TextToolbar: React.FC<TextToolbarProps> = ({ onClose }) => {

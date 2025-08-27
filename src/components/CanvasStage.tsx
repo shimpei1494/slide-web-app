@@ -1,8 +1,8 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { Stage, Layer } from 'react-konva';
 import { useAtomValue, useSetAtom } from 'jotai';
-import { documentAtom, currentSlideIdAtom, selectionAtom, editingTextIdAtom, editingTextValueAtom, editingTextPositionAtom, editingShapeIdAtom, editingShapePositionAtom, inlineEditingTextIdAtom, inlineEditingElementAtom, inlineEditingPositionAtom, textDefaultsAtom } from '../state/atoms';
-import { updateElement } from '../domain/actions';
+import { documentAtom, currentSlideIdAtom, selectionAtom, editingTextIdAtom, editingTextValueAtom, editingTextPositionAtom, editingShapeIdAtom, editingShapePositionAtom, inlineEditingTextIdAtom, inlineEditingElementAtom, inlineEditingPositionAtom, textDefaultsAtom, clipboardAtom } from '../state/atoms';
+import { updateElement, addElement } from '../domain/actions';
 import LayerElements from './LayerElements';
 import TransformerOverlay from './TransformerOverlay';
 import TextToolbar from './TextToolbar';
@@ -20,6 +20,7 @@ const CanvasStage: React.FC<CanvasStageProps> = ({ width, height }) => {
   const stageRef = useRef(null);
   const document = useAtomValue(documentAtom);
   const currentSlideId = useAtomValue(currentSlideIdAtom);
+  const selection = useAtomValue(selectionAtom);
   const setSelection = useSetAtom(selectionAtom);
   const editingTextId = useAtomValue(editingTextIdAtom);
   const setEditingTextId = useSetAtom(editingTextIdAtom);
@@ -35,10 +36,74 @@ const CanvasStage: React.FC<CanvasStageProps> = ({ width, height }) => {
   const setInlineEditingElement = useSetAtom(inlineEditingElementAtom);
   const setInlineEditingPosition = useSetAtom(inlineEditingPositionAtom);
   const setTextDefaults = useSetAtom(textDefaultsAtom);
+  const clipboard = useAtomValue(clipboardAtom);
+  const setClipboard = useSetAtom(clipboardAtom);
   
   const [guidelines, setGuidelines] = useState<GuideLine[]>([]);
 
   const currentSlide = document?.slides.find(slide => slide.id === currentSlideId);
+
+  // コピー機能
+  const handleCopy = () => {
+    if (!currentSlide || selection.length === 0) return;
+    
+    const selectedElements = currentSlide.elements.filter(element => 
+      selection.includes(element.id)
+    );
+    setClipboard(selectedElements);
+  };
+
+  // ペースト機能
+  const handlePaste = () => {
+    if (!currentSlideId || clipboard.length === 0) return;
+    
+    const newIds: string[] = [];
+    
+    // 現在の最大z値を取得
+    const maxZ = currentSlide?.elements.reduce((max, el) => Math.max(max, el.z), 0) || 0;
+    
+    clipboard.forEach((element, index) => {
+      // 新しいIDを生成
+      const newId = crypto.randomUUID();
+      newIds.push(newId);
+      
+      // 位置を少しずらして追加
+      const offset = (index + 1) * 20;
+      const newElement = {
+        ...element,
+        id: newId,
+        x: element.x + offset,
+        y: element.y + offset,
+        z: maxZ + index + 1 // 適切なz-indexを設定
+      };
+      
+      addElement(currentSlideId, newElement);
+    });
+    
+    // ペーストした要素を選択状態にする
+    setSelection(newIds);
+  };
+
+  // キーボードイベントハンドラ
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // インライン編集中は無視
+      if (inlineEditingTextId) return;
+      
+      if (e.ctrlKey || e.metaKey) {
+        if (e.key === 'c') {
+          e.preventDefault();
+          handleCopy();
+        } else if (e.key === 'v') {
+          e.preventDefault();
+          handlePaste();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selection, clipboard, currentSlideId, inlineEditingTextId]);
 
   const handleStageClick = (e: any) => {
     if (e.target === e.target.getStage()) {
