@@ -1,7 +1,7 @@
 import React from 'react';
 import { Rect, Ellipse, Text } from 'react-konva';
 import { useSetAtom, useAtomValue } from 'jotai';
-import { selectionAtom, currentSlideIdAtom, editingTextIdAtom, editingTextValueAtom, editingTextPositionAtom } from '../state/atoms';
+import { selectionAtom, currentSlideIdAtom, editingTextIdAtom, editingTextValueAtom, editingTextPositionAtom, editingShapeIdAtom, editingShapePositionAtom } from '../state/atoms';
 import { updateElement } from '../domain/actions';
 import type { Element, ShapeElement, TextElement } from '../domain/models';
 import { getLineGuideStops, getObjectSnappingEdges, getGuides, convertToGuideLines, applySnap } from '../utils/snapUtils';
@@ -21,6 +21,8 @@ const LayerElements: React.FC<LayerElementsProps> = ({ elements, stageWidth, sta
   const setEditingTextId = useSetAtom(editingTextIdAtom);
   const setEditingTextValue = useSetAtom(editingTextValueAtom);
   const setEditingTextPosition = useSetAtom(editingTextPositionAtom);
+  const setEditingShapeId = useSetAtom(editingShapeIdAtom);
+  const setEditingShapePosition = useSetAtom(editingShapePositionAtom);
   const sortedElements = [...elements].sort((a, b) => a.z - b.z);
 
   const handleElementClick = (elementId: string, e: any) => {
@@ -92,6 +94,28 @@ const LayerElements: React.FC<LayerElementsProps> = ({ elements, stageWidth, sta
     });
   };
 
+  const handleShapeDoubleClick = (element: ShapeElement, e: any) => {
+    e.cancelBubble = true;
+    const stage = e.target.getStage();
+    const stageRect = stage.container().getBoundingClientRect();
+    setEditingShapeId(element.id);
+    
+    // ツールバーの高さを考慮して位置を調整
+    const toolbarHeight = 60;
+    const margin = 20;
+    let toolbarY = stageRect.top + element.y - toolbarHeight - margin;
+    
+    // 画面上部に出る場合は、図形の下に配置
+    if (toolbarY < 0) {
+      toolbarY = stageRect.top + element.y + element.h + margin;
+    }
+    
+    setEditingShapePosition({
+      x: stageRect.left + element.x,
+      y: toolbarY
+    });
+  };
+
   const renderElement = (element: Element) => {
     const baseProps = {
       id: element.id,
@@ -124,6 +148,8 @@ const LayerElements: React.FC<LayerElementsProps> = ({ elements, stageWidth, sta
               stroke={strokeColor}
               strokeWidth={strokeWidth}
               cornerRadius={shape.cornerRadius || 0}
+              onDblClick={(e: any) => handleShapeDoubleClick(shape, e)}
+              onDblTap={(e: any) => handleShapeDoubleClick(shape, e)}
             />
           );
         } else if (shape.shape === 'ellipse') {
@@ -135,6 +161,8 @@ const LayerElements: React.FC<LayerElementsProps> = ({ elements, stageWidth, sta
               fill={fillColor}
               stroke={strokeColor}
               strokeWidth={strokeWidth}
+              onDblClick={(e: any) => handleShapeDoubleClick(shape, e)}
+              onDblTap={(e: any) => handleShapeDoubleClick(shape, e)}
             />
           );
         }

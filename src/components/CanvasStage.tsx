@@ -1,10 +1,11 @@
 import React, { useRef, useState } from 'react';
 import { Stage, Layer } from 'react-konva';
 import { useAtomValue, useSetAtom } from 'jotai';
-import { documentAtom, currentSlideIdAtom, selectionAtom, editingTextIdAtom, editingTextValueAtom, editingTextPositionAtom } from '../state/atoms';
+import { documentAtom, currentSlideIdAtom, selectionAtom, editingTextIdAtom, editingTextValueAtom, editingTextPositionAtom, editingShapeIdAtom, editingShapePositionAtom } from '../state/atoms';
 import LayerElements from './LayerElements';
 import TransformerOverlay from './TransformerOverlay';
 import TextToolbar from './TextToolbar';
+import ShapeToolbar from './ShapeToolbar';
 import GuideLines, { type GuideLine } from './GuideLines';
 
 interface CanvasStageProps {
@@ -21,6 +22,9 @@ const CanvasStage: React.FC<CanvasStageProps> = ({ width, height }) => {
   const setEditingTextId = useSetAtom(editingTextIdAtom);
   const setEditingTextValue = useSetAtom(editingTextValueAtom);
   const setEditingTextPosition = useSetAtom(editingTextPositionAtom);
+  const editingShapeId = useAtomValue(editingShapeIdAtom);
+  const setEditingShapeId = useSetAtom(editingShapeIdAtom);
+  const setEditingShapePosition = useSetAtom(editingShapePositionAtom);
   
   const [guidelines, setGuidelines] = useState<GuideLine[]>([]);
 
@@ -35,6 +39,11 @@ const CanvasStage: React.FC<CanvasStageProps> = ({ width, height }) => {
         setEditingTextValue('');
         setEditingTextPosition(null);
       }
+      // 図形編集モードを終了
+      if (editingShapeId) {
+        setEditingShapeId(null);
+        setEditingShapePosition(null);
+      }
     }
   };
 
@@ -42,6 +51,11 @@ const CanvasStage: React.FC<CanvasStageProps> = ({ width, height }) => {
     setEditingTextId(null);
     setEditingTextValue('');
     setEditingTextPosition(null);
+  };
+
+  const handleCloseShapeEditor = () => {
+    setEditingShapeId(null);
+    setEditingShapePosition(null);
   };
 
   return (
@@ -70,6 +84,9 @@ const CanvasStage: React.FC<CanvasStageProps> = ({ width, height }) => {
       </Stage>
       {editingTextId && (
         <TextToolbar onClose={handleCloseTextEditor} />
+      )}
+      {editingShapeId && (
+        <ShapeToolbar onClose={handleCloseShapeEditor} />
       )}
     </div>
   );
