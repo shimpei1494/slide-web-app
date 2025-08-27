@@ -71,8 +71,14 @@ const LayerElements: React.FC<LayerElementsProps> = ({ elements, stageWidth, sta
     
     const node = e.target;
     updateElement(currentSlideId, elementId, (element) => {
-      element.x = node.x();
-      element.y = node.y();
+      if (element.type === 'shape' && (element as ShapeElement).shape === 'triangle') {
+        // 三角形の場合、中央座標からオフセットを引いて左上座標に変換
+        element.x = node.x() - element.w / 2;
+        element.y = node.y() - element.h / 2;
+      } else {
+        element.x = node.x();
+        element.y = node.y();
+      }
     });
   };
 
@@ -194,14 +200,22 @@ const LayerElements: React.FC<LayerElementsProps> = ({ elements, stageWidth, sta
         } else if (shape.shape === 'triangle') {
           return (
             <RegularPolygon
-              {...baseProps}
+              id={element.id}
+              name={'draggable-element'}
               sides={3}
               radius={Math.min(element.w, element.h) / 2}
               x={element.x + element.w / 2}
               y={element.y + element.h / 2}
+              rotation={element.rotation || 0}
+              opacity={element.opacity || 1}
+              draggable={!element.locked}
               fill={fillColor}
               stroke={strokeColor}
               strokeWidth={strokeWidth}
+              onClick={(e: any) => handleElementClick(element.id, e)}
+              onTap={(e: any) => handleElementClick(element.id, e)}
+              onDragMove={(e: any) => handleDragMove(element.id, e)}
+              onDragEnd={(e: any) => handleDragEnd(element.id, e)}
               onDblClick={(e: any) => handleShapeDoubleClick(shape, e)}
               onDblTap={(e: any) => handleShapeDoubleClick(shape, e)}
             />
