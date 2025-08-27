@@ -39,7 +39,6 @@ const LayerElements: React.FC<LayerElementsProps> = ({ elements }) => {
 
   const renderElement = (element: Element) => {
     const baseProps = {
-      key: element.id,
       id: element.id,
       x: element.x,
       y: element.y,
@@ -106,7 +105,11 @@ const LayerElements: React.FC<LayerElementsProps> = ({ elements }) => {
 
   return (
     <>
-      {sortedElements.map(renderElement)}
+      {sortedElements.map((element) => (
+        <React.Fragment key={element.id}>
+          {renderElement(element)}
+        </React.Fragment>
+      ))}
     </>
   );
 };
