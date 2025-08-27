@@ -1,10 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useSetAtom, useAtom, useAtomValue } from 'jotai';
 import { nanoid } from 'nanoid';
 import { documentAtom, currentSlideIdAtom, selectionAtom, shapeDefaultsAtom, textDefaultsAtom } from './state/atoms';
 import { addElement, undo, redo } from './domain/actions';
 import { useHotkeys } from './hooks/useHotkeys';
 import CanvasStage from './components/CanvasStage';
+import HelpModal from './components/HelpModal';
 import type { Document, ShapeElement, TextElement } from './domain/models';
 import './App.css';
 
@@ -15,6 +16,7 @@ function App() {
   const selection = useAtomValue(selectionAtom);
   const shapeDefaults = useAtomValue(shapeDefaultsAtom);
   const textDefaults = useAtomValue(textDefaultsAtom);
+  const [isHelpModalOpen, setIsHelpModalOpen] = useState(false);
   
   useHotkeys();
 
@@ -184,10 +186,29 @@ function App() {
         >
           選択解除 ({selection.length})
         </button>
+        <div style={{ width: '1px', backgroundColor: '#ccc' }} />
+        <button 
+          onClick={() => setIsHelpModalOpen(true)}
+          style={{
+            backgroundColor: '#17a2b8',
+            color: 'white',
+            border: 'none',
+            padding: '8px 12px',
+            borderRadius: '4px',
+            cursor: 'pointer',
+            fontSize: '14px'
+          }}
+        >
+          ❓ 使い方
+        </button>
       </div>
       <div style={{ flex: 1, overflow: 'hidden' }}>
         <CanvasStage width={1200} height={800} />
       </div>
+      <HelpModal 
+        isOpen={isHelpModalOpen} 
+        onClose={() => setIsHelpModalOpen(false)} 
+      />
     </div>
   );
 }

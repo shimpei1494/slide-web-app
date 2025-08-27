@@ -67,13 +67,12 @@ const CanvasStage: React.FC<CanvasStageProps> = ({ width, height }) => {
       const newId = crypto.randomUUID();
       newIds.push(newId);
       
-      // 位置を少しずらして追加
-      const offset = (index + 1) * 20;
+      // 同じ位置に追加
       const newElement = {
         ...element,
         id: newId,
-        x: element.x + offset,
-        y: element.y + offset,
+        x: element.x,
+        y: element.y,
         z: maxZ + index + 1 // 適切なz-indexを設定
       };
       

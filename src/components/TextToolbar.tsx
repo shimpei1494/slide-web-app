@@ -8,7 +8,7 @@ interface TextToolbarProps {
   onClose?: () => void; // オプションにして警告を回避
 }
 
-const TextToolbar: React.FC<TextToolbarProps> = ({ onClose }) => {
+const TextToolbar: React.FC<TextToolbarProps> = ({ onClose: _onClose }) => {
   const editingTextId = useAtomValue(editingTextIdAtom);
   const position = useAtomValue(editingTextPositionAtom);
   const currentSlideId = useAtomValue(currentSlideIdAtom);
