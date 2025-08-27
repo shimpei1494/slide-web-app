@@ -4,12 +4,18 @@ import { useSetAtom, useAtomValue } from 'jotai';
 import { selectionAtom, currentSlideIdAtom, editingTextIdAtom, editingTextValueAtom, editingTextPositionAtom } from '../state/atoms';
 import { updateElement } from '../domain/actions';
 import type { Element, ShapeElement, TextElement } from '../domain/models';
+import { getLineGuideStops, getObjectSnappingEdges, getGuides, convertToGuideLines, applySnap } from '../utils/snapUtils';
+import type { GuideLine } from './GuideLines';
+import Konva from 'konva';
 
 interface LayerElementsProps {
   elements: Element[];
+  stageWidth: number;
+  stageHeight: number;
+  onGuideLinesChange: (guidelines: GuideLine[]) => void;
 }
 
-const LayerElements: React.FC<LayerElementsProps> = ({ elements }) => {
+const LayerElements: React.FC<LayerElementsProps> = ({ elements, stageWidth, stageHeight, onGuideLinesChange }) => {
   const setSelection = useSetAtom(selectionAtom);
   const currentSlideId = useAtomValue(currentSlideIdAtom);
   const setEditingTextId = useSetAtom(editingTextIdAtom);
@@ -30,8 +36,31 @@ const LayerElements: React.FC<LayerElementsProps> = ({ elements }) => {
     }
   };
 
+  const handleDragMove = (_elementId: string, e: any) => {
+    const node = e.target as Konva.Shape;
+    
+    // スナップ可能なラインを取得
+    const lineGuideStops = getLineGuideStops(node, stageWidth, stageHeight);
+    const itemBounds = getObjectSnappingEdges(node);
+    
+    // ガイドラインを計算
+    const guides = getGuides(lineGuideStops, itemBounds);
+    
+    if (guides.length > 0) {
+      // スナップを適用
+      applySnap(node, guides);
+      // ガイドラインを表示
+      onGuideLinesChange(convertToGuideLines(guides));
+    } else {
+      onGuideLinesChange([]);
+    }
+  };
+
   const handleDragEnd = (elementId: string, e: any) => {
     if (!currentSlideId) return;
+    
+    // ガイドラインを非表示
+    onGuideLinesChange([]);
     
     const node = e.target;
     updateElement(currentSlideId, elementId, (element) => {
@@ -66,6 +95,7 @@ const LayerElements: React.FC<LayerElementsProps> = ({ elements }) => {
   const renderElement = (element: Element) => {
     const baseProps = {
       id: element.id,
+      name: 'draggable-element',
       x: element.x,
       y: element.y,
       width: element.w,
@@ -75,6 +105,7 @@ const LayerElements: React.FC<LayerElementsProps> = ({ elements }) => {
       draggable: !element.locked,
       onClick: (e: any) => handleElementClick(element.id, e),
       onTap: (e: any) => handleElementClick(element.id, e),
+      onDragMove: (e: any) => handleDragMove(element.id, e),
       onDragEnd: (e: any) => handleDragEnd(element.id, e),
     };
 
@@ -112,7 +143,6 @@ const LayerElements: React.FC<LayerElementsProps> = ({ elements }) => {
       
       case 'text': {
         const textEl = element as TextElement;
-        console.log('Rendering text element:', textEl.id, textEl.text);
         return (
           <Text
             key={`${textEl.id}-${textEl.text}-${textEl.font.size}-${textEl.font.family}-${textEl.font.color}`}

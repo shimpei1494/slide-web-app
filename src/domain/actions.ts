@@ -1,7 +1,7 @@
 import { produceWithPatches, applyPatches } from 'immer';
 import { getDefaultStore } from 'jotai';
 import { documentAtom, historyPastAtom, historyFutureAtom } from '../state/atoms';
-import type { Document, Element } from './models';
+import type { Element } from './models';
 
 const store = getDefaultStore();
 

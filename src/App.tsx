@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { useSetAtom, useAtom, useAtomValue } from 'jotai';
 import { nanoid } from 'nanoid';
 import { documentAtom, currentSlideIdAtom, selectionAtom } from './state/atoms';

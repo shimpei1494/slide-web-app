@@ -1,10 +1,11 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { Stage, Layer } from 'react-konva';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { documentAtom, currentSlideIdAtom, selectionAtom, editingTextIdAtom, editingTextValueAtom, editingTextPositionAtom } from '../state/atoms';
 import LayerElements from './LayerElements';
 import TransformerOverlay from './TransformerOverlay';
 import TextToolbar from './TextToolbar';
+import GuideLines, { type GuideLine } from './GuideLines';
 
 interface CanvasStageProps {
   width: number;
@@ -20,6 +21,8 @@ const CanvasStage: React.FC<CanvasStageProps> = ({ width, height }) => {
   const setEditingTextId = useSetAtom(editingTextIdAtom);
   const setEditingTextValue = useSetAtom(editingTextValueAtom);
   const setEditingTextPosition = useSetAtom(editingTextPositionAtom);
+  
+  const [guidelines, setGuidelines] = useState<GuideLine[]>([]);
 
   const currentSlide = document?.slides.find(slide => slide.id === currentSlideId);
 
@@ -52,10 +55,16 @@ const CanvasStage: React.FC<CanvasStageProps> = ({ width, height }) => {
       >
         <Layer>
           {currentSlide && (
-            <LayerElements elements={currentSlide.elements} />
+            <LayerElements 
+              elements={currentSlide.elements} 
+              stageWidth={width}
+              stageHeight={height}
+              onGuideLinesChange={setGuidelines}
+            />
           )}
         </Layer>
         <Layer>
+          <GuideLines guides={guidelines} />
           <TransformerOverlay />
         </Layer>
       </Stage>
