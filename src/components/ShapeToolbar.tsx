@@ -18,6 +18,7 @@ const ShapeToolbar: React.FC<ShapeToolbarProps> = ({ onClose }) => {
   const [strokeColor, setStrokeColor] = useState('#1e40af');
   const [strokeWidth, setStrokeWidth] = useState(2);
   const [cornerRadius, setCornerRadius] = useState(0);
+  const [currentShape, setCurrentShape] = useState<string>('rect');
 
   useEffect(() => {
     if (editingShapeId && currentSlideId && document) {
@@ -28,6 +29,7 @@ const ShapeToolbar: React.FC<ShapeToolbarProps> = ({ onClose }) => {
         setStrokeColor(shapeElement.stroke?.color || '#1e40af');
         setStrokeWidth(shapeElement.stroke?.width || 2);
         setCornerRadius(shapeElement.cornerRadius || 0);
+        setCurrentShape(shapeElement.shape);
       }
     }
   }, [editingShapeId, currentSlideId, document]);
@@ -107,17 +109,25 @@ const ShapeToolbar: React.FC<ShapeToolbarProps> = ({ onClose }) => {
         />
       </label>
 
-      <label style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-        角丸:
-        <input
-          type="number"
-          value={cornerRadius}
-          onChange={(e) => setCornerRadius(Number(e.target.value))}
-          min="0"
-          max="50"
-          style={{ width: '60px', padding: '6px', border: '1px solid #ddd', borderRadius: '4px' }}
-        />
-      </label>
+      {currentShape === 'rect' && (
+        <label style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+          角丸:
+          <input
+            type="number"
+            value={cornerRadius}
+            onChange={(e) => setCornerRadius(Number(e.target.value))}
+            min="0"
+            max="50"
+            style={{ width: '60px', padding: '6px', border: '1px solid #ddd', borderRadius: '4px' }}
+          />
+        </label>
+      )}
+
+      {currentShape === 'line' && (
+        <span style={{ fontSize: '12px', color: '#666' }}>
+          線は色と太さのみ変更可能です
+        </span>
+      )}
 
       <button
         onClick={handleSave}

@@ -98,26 +98,86 @@ function App() {
     addElement(currentSlideId, circle);
   };
 
+  const addTriangle = () => {
+    if (!currentSlideId) return;
+    
+    const triangle: ShapeElement = {
+      id: nanoid(),
+      type: 'shape',
+      shape: 'triangle',
+      x: 400,
+      y: 300,
+      w: 120,
+      h: 100,
+      z: Date.now(),
+      fill: { color: '#10b981' },
+      stroke: { color: '#059669', width: 2 },
+    };
+
+    addElement(currentSlideId, triangle);
+  };
+
+  const addArrow = () => {
+    if (!currentSlideId) return;
+    
+    const arrow: ShapeElement = {
+      id: nanoid(),
+      type: 'shape',
+      shape: 'arrow',
+      x: 250,
+      y: 400,
+      w: 200,
+      h: 80,
+      z: Date.now(),
+      fill: { color: '#f59e0b' },
+      stroke: { color: '#d97706', width: 2 },
+    };
+
+    addElement(currentSlideId, arrow);
+  };
+
+  const addLine = () => {
+    if (!currentSlideId) return;
+    
+    const line: ShapeElement = {
+      id: nanoid(),
+      type: 'shape',
+      shape: 'line',
+      x: 600,
+      y: 350,
+      w: 150,
+      h: 3,
+      z: Date.now(),
+      fill: { color: '#6b7280' },
+      stroke: { color: '#374151', width: 3 },
+    };
+
+    addElement(currentSlideId, line);
+  };
+
   const clearSelection = () => {
     setSelection([]);
   };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
-      <div style={{ padding: '10px', borderBottom: '1px solid #ccc', display: 'flex', gap: '10px' }}>
-        <button onClick={addRectangle}>Add Rectangle</button>
-        <button onClick={addCircle}>Add Circle</button>
-        <button onClick={addText}>Add Text</button>
+      <div style={{ padding: '10px', borderBottom: '1px solid #ccc', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+        <button onClick={addRectangle}>四角形</button>
+        <button onClick={addCircle}>円</button>
+        <button onClick={addTriangle}>三角形</button>
+        <button onClick={addArrow}>矢印</button>
+        <button onClick={addLine}>線</button>
+        <button onClick={addText}>テキスト</button>
         <div style={{ width: '1px', backgroundColor: '#ccc' }} />
-        <button onClick={undo}>Undo (Ctrl+Z)</button>
-        <button onClick={redo}>Redo (Ctrl+Shift+Z)</button>
+        <button onClick={undo}>元に戻す (Ctrl+Z)</button>
+        <button onClick={redo}>やり直し (Ctrl+Shift+Z)</button>
         <div style={{ width: '1px', backgroundColor: '#ccc' }} />
         <button 
           onClick={clearSelection}
           disabled={selection.length === 0}
           style={{ opacity: selection.length === 0 ? 0.5 : 1 }}
         >
-          Clear Selection ({selection.length})
+          選択解除 ({selection.length})
         </button>
       </div>
       <div style={{ flex: 1, overflow: 'hidden' }}>

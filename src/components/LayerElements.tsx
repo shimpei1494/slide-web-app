@@ -1,5 +1,5 @@
 import React from 'react';
-import { Rect, Ellipse, Text } from 'react-konva';
+import { Rect, Ellipse, Text, Line, RegularPolygon, Arrow } from 'react-konva';
 import { useSetAtom, useAtomValue } from 'jotai';
 import { selectionAtom, currentSlideIdAtom, editingTextIdAtom, editingTextValueAtom, editingTextPositionAtom, editingShapeIdAtom, editingShapePositionAtom } from '../state/atoms';
 import { updateElement } from '../domain/actions';
@@ -161,6 +161,47 @@ const LayerElements: React.FC<LayerElementsProps> = ({ elements, stageWidth, sta
               fill={fillColor}
               stroke={strokeColor}
               strokeWidth={strokeWidth}
+              onDblClick={(e: any) => handleShapeDoubleClick(shape, e)}
+              onDblTap={(e: any) => handleShapeDoubleClick(shape, e)}
+            />
+          );
+        } else if (shape.shape === 'triangle') {
+          return (
+            <RegularPolygon
+              {...baseProps}
+              sides={3}
+              radius={Math.min(element.w, element.h) / 2}
+              x={element.x + element.w / 2}
+              y={element.y + element.h / 2}
+              fill={fillColor}
+              stroke={strokeColor}
+              strokeWidth={strokeWidth}
+              onDblClick={(e: any) => handleShapeDoubleClick(shape, e)}
+              onDblTap={(e: any) => handleShapeDoubleClick(shape, e)}
+            />
+          );
+        } else if (shape.shape === 'arrow') {
+          return (
+            <Arrow
+              {...baseProps}
+              points={[0, element.h / 2, element.w * 0.7, element.h / 2]}
+              pointerLength={element.w * 0.3}
+              pointerWidth={element.h * 0.6}
+              fill={fillColor}
+              stroke={strokeColor}
+              strokeWidth={strokeWidth}
+              onDblClick={(e: any) => handleShapeDoubleClick(shape, e)}
+              onDblTap={(e: any) => handleShapeDoubleClick(shape, e)}
+            />
+          );
+        } else if (shape.shape === 'line') {
+          return (
+            <Line
+              {...baseProps}
+              points={[0, element.h / 2, element.w, element.h / 2]}
+              stroke={strokeColor || fillColor}
+              strokeWidth={strokeWidth || 2}
+              lineCap="round"
               onDblClick={(e: any) => handleShapeDoubleClick(shape, e)}
               onDblTap={(e: any) => handleShapeDoubleClick(shape, e)}
             />
