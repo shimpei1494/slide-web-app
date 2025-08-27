@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Stage, Layer } from 'react-konva';
 import { useAtomValue, useSetAtom } from 'jotai';
-import { documentAtom, currentSlideIdAtom, selectionAtom, editingTextIdAtom, editingTextValueAtom, editingTextPositionAtom, editingShapeIdAtom, editingShapePositionAtom, inlineEditingTextIdAtom, inlineEditingElementAtom, inlineEditingPositionAtom, textDefaultsAtom, clipboardAtom } from '../state/atoms';
+import { documentAtom, currentSlideIdAtom, selectionAtom, editingTextIdAtom, editingTextValueAtom, editingTextPositionAtom, editingShapeIdAtom, editingShapePositionAtom, inlineEditingTextIdAtom, inlineEditingElementAtom, inlineEditingPositionAtom, textDefaultsAtom, clipboardAtom, aspectRatioAtom } from '../state/atoms';
 import { updateElement, addElement } from '../domain/actions';
 import LayerElements from './LayerElements';
 import TransformerOverlay from './TransformerOverlay';
@@ -12,11 +12,11 @@ import GuideLines, { type GuideLine } from './GuideLines';
 import type { TextElement } from '../domain/models';
 
 interface CanvasStageProps {
-  width: number;
-  height: number;
+  containerWidth: number;
+  containerHeight: number;
 }
 
-const CanvasStage: React.FC<CanvasStageProps> = ({ width, height }) => {
+const CanvasStage: React.FC<CanvasStageProps> = ({ containerWidth, containerHeight }) => {
   const stageRef = useRef(null);
   const document = useAtomValue(documentAtom);
   const currentSlideId = useAtomValue(currentSlideIdAtom);
@@ -38,8 +38,28 @@ const CanvasStage: React.FC<CanvasStageProps> = ({ width, height }) => {
   const setTextDefaults = useSetAtom(textDefaultsAtom);
   const clipboard = useAtomValue(clipboardAtom);
   const setClipboard = useSetAtom(clipboardAtom);
+  const aspectRatio = useAtomValue(aspectRatioAtom);
   
   const [guidelines, setGuidelines] = useState<GuideLine[]>([]);
+
+  // スライドサイズの計算
+  const getSlideSize = () => {
+    const baseWidth = 960; // 基準となるスライド幅
+    const baseHeight = aspectRatio === '4:3' ? 720 : 540; // 4:3の場合720px、16:9の場合540px
+    
+    // コンテナに収まるようにスケール調整
+    const scaleX = (containerWidth - 40) / baseWidth; // 余白20px×2
+    const scaleY = (containerHeight - 40) / baseHeight; // 余白20px×2
+    const scale = Math.min(scaleX, scaleY, 1); // 最大1倍まで
+    
+    return {
+      width: baseWidth * scale,
+      height: baseHeight * scale,
+      scale: scale
+    };
+  };
+
+  const slideSize = getSlideSize();
 
   const currentSlide = document?.slides.find(slide => slide.id === currentSlideId);
 
@@ -185,29 +205,67 @@ const CanvasStage: React.FC<CanvasStageProps> = ({ width, height }) => {
   };
 
   return (
-    <div className="canvas-container">
-      <Stage
-        ref={stageRef}
-        width={width}
-        height={height}
-        onClick={handleStageClick}
-        onTap={handleStageClick}
+    <div 
+      className="canvas-container"
+      style={{
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        width: containerWidth,
+        height: containerHeight,
+        backgroundColor: '#f5f5f5'
+      }}
+    >
+      <div
+        style={{
+          width: slideSize.width,
+          height: slideSize.height,
+          backgroundColor: 'white',
+          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+          border: '1px solid #ddd',
+          position: 'relative'
+        }}
       >
-        <Layer>
-          {currentSlide && (
-            <LayerElements 
-              elements={currentSlide.elements} 
-              stageWidth={width}
-              stageHeight={height}
-              onGuideLinesChange={setGuidelines}
-            />
-          )}
-        </Layer>
-        <Layer>
-          <GuideLines guides={guidelines} />
-          <TransformerOverlay />
-        </Layer>
-      </Stage>
+        <Stage
+          ref={stageRef}
+          width={slideSize.width}
+          height={slideSize.height}
+          onClick={handleStageClick}
+          onTap={handleStageClick}
+        >
+          <Layer>
+            {currentSlide && (
+              <LayerElements 
+                elements={currentSlide.elements} 
+                stageWidth={slideSize.width}
+                stageHeight={slideSize.height}
+                onGuideLinesChange={setGuidelines}
+              />
+            )}
+          </Layer>
+          <Layer>
+            <GuideLines guides={guidelines} />
+            <TransformerOverlay />
+          </Layer>
+        </Stage>
+        
+        {/* スライドの角にアスペクト比表示 */}
+        <div
+          style={{
+            position: 'absolute',
+            bottom: '8px',
+            right: '8px',
+            backgroundColor: 'rgba(0, 0, 0, 0.6)',
+            color: 'white',
+            padding: '2px 6px',
+            borderRadius: '3px',
+            fontSize: '10px',
+            pointerEvents: 'none'
+          }}
+        >
+          {aspectRatio}
+        </div>
+      </div>
       {editingTextId && (
         <TextToolbar onClose={handleCloseTextEditor} />
       )}

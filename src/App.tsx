@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSetAtom, useAtom, useAtomValue } from 'jotai';
 import { nanoid } from 'nanoid';
-import { documentAtom, currentSlideIdAtom, selectionAtom, shapeDefaultsAtom, textDefaultsAtom } from './state/atoms';
+import { documentAtom, currentSlideIdAtom, selectionAtom, shapeDefaultsAtom, textDefaultsAtom, aspectRatioAtom } from './state/atoms';
 import { addElement, undo, redo } from './domain/actions';
 import { useHotkeys } from './hooks/useHotkeys';
 import CanvasStage from './components/CanvasStage';
@@ -16,6 +16,7 @@ function App() {
   const selection = useAtomValue(selectionAtom);
   const shapeDefaults = useAtomValue(shapeDefaultsAtom);
   const textDefaults = useAtomValue(textDefaultsAtom);
+  const [aspectRatio, setAspectRatio] = useAtom(aspectRatioAtom);
   const [isHelpModalOpen, setIsHelpModalOpen] = useState(false);
   
   useHotkeys();
@@ -187,6 +188,38 @@ function App() {
           選択解除 ({selection.length})
         </button>
         <div style={{ width: '1px', backgroundColor: '#ccc' }} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <span style={{ fontSize: '14px', color: '#666' }}>アスペクト比:</span>
+          <button 
+            onClick={() => setAspectRatio('4:3')}
+            style={{
+              backgroundColor: aspectRatio === '4:3' ? '#007bff' : '#f8f9fa',
+              color: aspectRatio === '4:3' ? 'white' : '#333',
+              border: '1px solid #ddd',
+              padding: '6px 12px',
+              borderRadius: '4px',
+              cursor: 'pointer',
+              fontSize: '12px'
+            }}
+          >
+            4:3
+          </button>
+          <button 
+            onClick={() => setAspectRatio('16:9')}
+            style={{
+              backgroundColor: aspectRatio === '16:9' ? '#007bff' : '#f8f9fa',
+              color: aspectRatio === '16:9' ? 'white' : '#333',
+              border: '1px solid #ddd',
+              padding: '6px 12px',
+              borderRadius: '4px',
+              cursor: 'pointer',
+              fontSize: '12px'
+            }}
+          >
+            16:9
+          </button>
+        </div>
+        <div style={{ width: '1px', backgroundColor: '#ccc' }} />
         <button 
           onClick={() => setIsHelpModalOpen(true)}
           style={{
@@ -203,7 +236,7 @@ function App() {
         </button>
       </div>
       <div style={{ flex: 1, overflow: 'hidden' }}>
-        <CanvasStage width={1200} height={800} />
+        <CanvasStage containerWidth={1200} containerHeight={800} />
       </div>
       <HelpModal 
         isOpen={isHelpModalOpen} 

@@ -83,3 +83,7 @@ export const textDefaultsAtom = atom<TextDefaults>({
 
 // コピー・ペースト用のatom
 export const clipboardAtom = atom<Element[]>([]);
+
+// スライドアスペクト比用のatom
+export type AspectRatio = '4:3' | '16:9';
+export const aspectRatioAtom = atom<AspectRatio>('16:9');
