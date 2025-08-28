@@ -251,6 +251,33 @@ function App() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
+      {/* ヘッダー - アプリタイトル */}
+      <div style={{ 
+        padding: '12px 20px',
+        backgroundColor: '#2c3e50',
+        borderBottom: '2px solid #34495e',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '12px'
+      }}>
+        <div style={{
+          fontSize: '24px',
+          fontWeight: '700',
+          color: '#ecf0f1',
+          letterSpacing: '0.5px',
+          textShadow: '0 1px 2px rgba(0,0,0,0.3)'
+        }}>
+          ⚡ SlideForge Pro
+        </div>
+        <div style={{
+          fontSize: '12px',
+          color: '#95a5a6',
+          fontWeight: '500'
+        }}>
+          プロフェッショナル スライド エディター
+        </div>
+      </div>
+
       {/* ツールバー - 2段構成 */}
       <div style={{ 
         borderBottom: '1px solid #ccc', 
