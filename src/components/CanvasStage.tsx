@@ -334,7 +334,8 @@ const CanvasStage = forwardRef<{ stageRef: React.RefObject<any> }, CanvasStagePr
         alignItems: 'center',
         width: containerWidth,
         height: containerHeight,
-        backgroundColor: '#f5f5f5'
+        backgroundColor: '#f5f5f5',
+        overflow: 'hidden'
       }}
     >
       <div

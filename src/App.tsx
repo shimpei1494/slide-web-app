@@ -22,6 +22,69 @@ function App() {
   
   useHotkeys();
 
+  // スタイル定数
+  const buttonStyle = {
+    backgroundColor: '#ffffff',
+    color: '#333',
+    border: '1px solid #ddd',
+    padding: '8px 14px',
+    borderRadius: '6px',
+    cursor: 'pointer',
+    fontSize: '13px',
+    fontWeight: '500',
+    transition: 'all 0.2s ease',
+    boxShadow: '0 1px 2px rgba(0,0,0,0.1)',
+  };
+
+  const actionButtonStyle = {
+    backgroundColor: '#f8f9fa',
+    color: '#495057',
+    border: '1px solid #dee2e6',
+    padding: '8px 14px',
+    borderRadius: '6px',
+    cursor: 'pointer',
+    fontSize: '13px',
+    fontWeight: '500',
+    transition: 'all 0.2s ease',
+  };
+
+  const aspectButtonStyle = {
+    border: '1px solid #ddd',
+    padding: '6px 14px',
+    borderRadius: '6px',
+    cursor: 'pointer',
+    fontSize: '12px',
+    fontWeight: '600',
+    transition: 'all 0.2s ease',
+    minWidth: '50px',
+  };
+
+  const exportButtonStyle = {
+    backgroundColor: '#dc3545',
+    color: 'white',
+    border: 'none',
+    padding: '10px 16px',
+    borderRadius: '6px',
+    cursor: 'pointer',
+    fontSize: '14px',
+    fontWeight: '600',
+    boxShadow: '0 2px 4px rgba(220,53,69,0.3)',
+    transition: 'all 0.2s ease',
+  };
+
+  const helpButtonStyle = {
+    backgroundColor: '#17a2b8',
+    color: 'white',
+    border: 'none',
+    padding: '10px 16px',
+    borderRadius: '6px',
+    cursor: 'pointer',
+    fontSize: '14px',
+    fontWeight: '600',
+    boxShadow: '0 2px 4px rgba(23,162,184,0.3)',
+    transition: 'all 0.2s ease',
+  };
+
   useEffect(() => {
     const slideId = nanoid();
     const initialDocument: Document = {
@@ -188,85 +251,102 @@ function App() {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
-      <div style={{ padding: '10px', borderBottom: '1px solid #ccc', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-        <button onClick={addRectangle}>四角形</button>
-        <button onClick={addCircle}>円</button>
-        <button onClick={addTriangle}>三角形</button>
-        <button onClick={addArrow}>矢印</button>
-        <button onClick={addLine}>線</button>
-        <button onClick={addText}>テキスト</button>
-        <div style={{ width: '1px', backgroundColor: '#ccc' }} />
-        <button onClick={undo}>元に戻す (Ctrl+Z)</button>
-        <button onClick={redo}>やり直し (Ctrl+Shift+Z)</button>
-        <div style={{ width: '1px', backgroundColor: '#ccc' }} />
-        <button 
-          onClick={clearSelection}
-          disabled={selection.length === 0}
-          style={{ opacity: selection.length === 0 ? 0.5 : 1 }}
-        >
-          選択解除 ({selection.length})
-        </button>
-        <div style={{ width: '1px', backgroundColor: '#ccc' }} />
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '14px', color: '#666' }}>アスペクト比:</span>
-          <button 
-            onClick={() => setAspectRatio('4:3')}
-            style={{
-              backgroundColor: aspectRatio === '4:3' ? '#007bff' : '#f8f9fa',
-              color: aspectRatio === '4:3' ? 'white' : '#333',
-              border: '1px solid #ddd',
-              padding: '6px 12px',
-              borderRadius: '4px',
-              cursor: 'pointer',
-              fontSize: '12px'
-            }}
-          >
-            4:3
-          </button>
-          <button 
-            onClick={() => setAspectRatio('16:9')}
-            style={{
-              backgroundColor: aspectRatio === '16:9' ? '#007bff' : '#f8f9fa',
-              color: aspectRatio === '16:9' ? 'white' : '#333',
-              border: '1px solid #ddd',
-              padding: '6px 12px',
-              borderRadius: '4px',
-              cursor: 'pointer',
-              fontSize: '12px'
-            }}
-          >
-            16:9
-          </button>
+      {/* ツールバー - 2段構成 */}
+      <div style={{ 
+        borderBottom: '1px solid #ccc', 
+        backgroundColor: '#fafafa',
+        boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
+      }}>
+        {/* 1段目: オブジェクト作成とアクション */}
+        <div style={{ 
+          padding: '12px 16px 8px 16px', 
+          display: 'flex', 
+          gap: '12px', 
+          alignItems: 'center',
+          borderBottom: '1px solid #eee'
+        }}>
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <span style={{ fontSize: '14px', fontWeight: '600', color: '#333', marginRight: '8px' }}>オブジェクト:</span>
+            <button onClick={addRectangle} style={buttonStyle}>📦 四角形</button>
+            <button onClick={addCircle} style={buttonStyle}>⭕ 円</button>
+            <button onClick={addTriangle} style={buttonStyle}>🔺 三角形</button>
+            <button onClick={addArrow} style={buttonStyle}>➡️ 矢印</button>
+            <button onClick={addLine} style={buttonStyle}>📏 線</button>
+            <button onClick={addText} style={buttonStyle}>📝 テキスト</button>
+          </div>
+          
+          <div style={{ width: '2px', height: '30px', backgroundColor: '#ddd', margin: '0 8px' }} />
+          
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <span style={{ fontSize: '14px', fontWeight: '600', color: '#333', marginRight: '8px' }}>アクション:</span>
+            <button onClick={undo} style={actionButtonStyle}>↶ 元に戻す</button>
+            <button onClick={redo} style={actionButtonStyle}>↷ やり直し</button>
+            <button 
+              onClick={clearSelection}
+              disabled={selection.length === 0}
+              style={{
+                ...actionButtonStyle,
+                opacity: selection.length === 0 ? 0.5 : 1,
+                cursor: selection.length === 0 ? 'not-allowed' : 'pointer'
+              }}
+            >
+              ❌ 選択解除 ({selection.length})
+            </button>
+          </div>
         </div>
-        <div style={{ width: '1px', backgroundColor: '#ccc' }} />
-        <button 
-          onClick={handleExportPDF}
-          style={{
-            backgroundColor: '#dc3545',
-            color: 'white',
-            border: 'none',
-            padding: '8px 12px',
-            borderRadius: '4px',
-            cursor: 'pointer',
-            fontSize: '14px'
-          }}
-        >
-          📄 PDF出力
-        </button>
-        <button 
-          onClick={() => setIsHelpModalOpen(true)}
-          style={{
-            backgroundColor: '#17a2b8',
-            color: 'white',
-            border: 'none',
-            padding: '8px 12px',
-            borderRadius: '4px',
-            cursor: 'pointer',
-            fontSize: '14px'
-          }}
-        >
-          ❓ 使い方
-        </button>
+
+        {/* 2段目: アスペクト比、PDF出力、ヘルプ */}
+        <div style={{ 
+          padding: '8px 16px 12px 16px', 
+          display: 'flex', 
+          gap: '16px', 
+          alignItems: 'center'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <span style={{ fontSize: '14px', fontWeight: '600', color: '#333' }}>アスペクト比:</span>
+            <div style={{ display: 'flex', gap: '4px' }}>
+              <button 
+                onClick={() => setAspectRatio('4:3')}
+                style={{
+                  ...aspectButtonStyle,
+                  backgroundColor: aspectRatio === '4:3' ? '#007bff' : '#f8f9fa',
+                  color: aspectRatio === '4:3' ? 'white' : '#333',
+                  borderColor: aspectRatio === '4:3' ? '#007bff' : '#ddd'
+                }}
+              >
+                4:3
+              </button>
+              <button 
+                onClick={() => setAspectRatio('16:9')}
+                style={{
+                  ...aspectButtonStyle,
+                  backgroundColor: aspectRatio === '16:9' ? '#007bff' : '#f8f9fa',
+                  color: aspectRatio === '16:9' ? 'white' : '#333',
+                  borderColor: aspectRatio === '16:9' ? '#007bff' : '#ddd'
+                }}
+              >
+                16:9
+              </button>
+            </div>
+          </div>
+          
+          <div style={{ width: '2px', height: '30px', backgroundColor: '#ddd', margin: '0 8px' }} />
+          
+          <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+            <button 
+              onClick={handleExportPDF}
+              style={exportButtonStyle}
+            >
+              📄 PDF出力
+            </button>
+            <button 
+              onClick={() => setIsHelpModalOpen(true)}
+              style={helpButtonStyle}
+            >
+              ❓ 使い方
+            </button>
+          </div>
+        </div>
       </div>
       <div style={{ flex: 1, overflow: 'hidden' }}>
         <CanvasStage ref={canvasStageRef} containerWidth={1200} containerHeight={800} />
