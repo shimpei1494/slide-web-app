@@ -1,14 +1,20 @@
 import { useEffect } from 'react';
 import { useAtomValue } from 'jotai';
-import { selectionAtom, currentSlideIdAtom } from '../state/atoms';
+import { selectionAtom, currentSlideIdAtom, inlineEditingTextIdAtom } from '../state/atoms';
 import { undo, redo, removeElement } from '../domain/actions';
 
 export const useHotkeys = () => {
   const selection = useAtomValue(selectionAtom);
   const currentSlideId = useAtomValue(currentSlideIdAtom);
+  const inlineEditingTextId = useAtomValue(inlineEditingTextIdAtom);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // インライン編集中はグローバルなキーボードショートカットを無効化
+      if (inlineEditingTextId) {
+        return;
+      }
+
       const isCtrlOrCmd = e.ctrlKey || e.metaKey;
 
       if (isCtrlOrCmd && e.key === 'z' && !e.shiftKey) {
@@ -27,5 +33,5 @@ export const useHotkeys = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selection, currentSlideId]);
+  }, [selection, currentSlideId, inlineEditingTextId]);
 };
