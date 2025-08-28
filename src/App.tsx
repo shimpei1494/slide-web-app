@@ -393,6 +393,7 @@ function App() {
                 backgroundColor: '#28a745',
                 boxShadow: '0 2px 4px rgba(40,167,69,0.3)',
               }}
+              title="編集可能なPowerPoint形式で出力します（表示は若干異なる場合があります）"
             >
               📊 PPTX出力
             </button>
