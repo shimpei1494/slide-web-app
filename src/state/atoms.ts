@@ -87,3 +87,13 @@ export const clipboardAtom = atom<Element[]>([]);
 // スライドアスペクト比用のatom
 export type AspectRatio = '4:3' | '16:9';
 export const aspectRatioAtom = atom<AspectRatio>('16:9');
+
+// 矩形選択用のatom
+export interface SelectionBox {
+  startX: number;
+  startY: number;
+  endX: number;
+  endY: number;
+}
+export const selectionBoxAtom = atom<SelectionBox | null>(null);
+export const isDraggingSelectionAtom = atom<boolean>(false);

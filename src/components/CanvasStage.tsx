@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import { Stage, Layer, Rect } from 'react-konva';
 import { useAtomValue, useSetAtom } from 'jotai';
-import { documentAtom, currentSlideIdAtom, selectionAtom, editingTextIdAtom, editingTextValueAtom, editingTextPositionAtom, editingShapeIdAtom, editingShapePositionAtom, inlineEditingTextIdAtom, inlineEditingElementAtom, inlineEditingPositionAtom, textDefaultsAtom, clipboardAtom, aspectRatioAtom } from '../state/atoms';
+import { documentAtom, currentSlideIdAtom, selectionAtom, editingTextIdAtom, editingTextValueAtom, editingTextPositionAtom, editingShapeIdAtom, editingShapePositionAtom, inlineEditingTextIdAtom, inlineEditingElementAtom, inlineEditingPositionAtom, textDefaultsAtom, clipboardAtom, aspectRatioAtom, selectionBoxAtom, isDraggingSelectionAtom } from '../state/atoms';
 import { updateElement, addElement } from '../domain/actions';
 import LayerElements from './LayerElements';
 import TransformerOverlay from './TransformerOverlay';
@@ -9,6 +9,7 @@ import TextToolbar from './TextToolbar';
 import ShapeToolbar from './ShapeToolbar';
 import InlineTextEditor from './InlineTextEditor';
 import GuideLines, { type GuideLine } from './GuideLines';
+import SelectionBox from './SelectionBox';
 import { exportToPDF } from '../utils/pdfExport';
 import type { TextElement } from '../domain/models';
 
@@ -46,8 +47,13 @@ const CanvasStage = forwardRef<{ stageRef: React.RefObject<any> }, CanvasStagePr
   const clipboard = useAtomValue(clipboardAtom);
   const setClipboard = useSetAtom(clipboardAtom);
   const aspectRatio = useAtomValue(aspectRatioAtom);
+  const selectionBox = useAtomValue(selectionBoxAtom);
+  const setSelectionBox = useSetAtom(selectionBoxAtom);
+  const isDraggingSelection = useAtomValue(isDraggingSelectionAtom);
+  const setIsDraggingSelection = useSetAtom(isDraggingSelectionAtom);
   
   const [guidelines, setGuidelines] = useState<GuideLine[]>([]);
+  const [dragStartPosition, setDragStartPosition] = useState<{ x: number; y: number } | null>(null);
 
   // スライドサイズの計算
   const getSlideSize = () => {
@@ -160,7 +166,9 @@ const CanvasStage = forwardRef<{ stageRef: React.RefObject<any> }, CanvasStagePr
 
   const handleStageClick = (e: any) => {
     if (e.target === e.target.getStage()) {
+      // 常に選択をクリア（矩形選択は別途処理）
       setSelection([]);
+      
       // テキスト編集モードを終了
       if (editingTextId) {
         setEditingTextId(null);
@@ -179,6 +187,85 @@ const CanvasStage = forwardRef<{ stageRef: React.RefObject<any> }, CanvasStagePr
         setInlineEditingPosition(null);
       }
     }
+  };
+
+  const handleStageMouseDown = (e: any) => {
+    // 編集モード中は矩形選択を無効化
+    if (inlineEditingTextId || editingTextId || editingShapeId) {
+      return;
+    }
+
+    // ステージ自体をクリックした場合のみドラッグ選択準備
+    if (e.target === e.target.getStage()) {
+      const pos = e.target.getStage().getPointerPosition();
+      setDragStartPosition({ x: pos.x, y: pos.y });
+    }
+  };
+
+  const handleStageMouseMove = (e: any) => {
+    if (!dragStartPosition) return;
+
+    const pos = e.target.getStage().getPointerPosition();
+    const deltaX = Math.abs(pos.x - dragStartPosition.x);
+    const deltaY = Math.abs(pos.y - dragStartPosition.y);
+    
+    // 移動量が5px以上の場合、ドラッグ選択開始
+    if (!isDraggingSelection && (deltaX > 5 || deltaY > 5)) {
+      setSelectionBox({
+        startX: dragStartPosition.x,
+        startY: dragStartPosition.y,
+        endX: pos.x,
+        endY: pos.y
+      });
+      setIsDraggingSelection(true);
+    } else if (isDraggingSelection && selectionBox) {
+      // ドラッグ選択中の場合は矩形を更新
+      setSelectionBox({
+        ...selectionBox,
+        endX: pos.x,
+        endY: pos.y
+      });
+    }
+  };
+
+  const handleStageMouseUp = (e: any) => {
+    // ドラッグ選択が実行されていた場合の処理
+    if (isDraggingSelection && selectionBox) {
+      const { startX, startY, endX, endY } = selectionBox;
+      
+      // 矩形の正規化
+      const minX = Math.min(startX, endX);
+      const maxX = Math.max(startX, endX);
+      const minY = Math.min(startY, endY);
+      const maxY = Math.max(startY, endY);
+
+      // 最小サイズのチェック（誤クリック防止）
+      const width = maxX - minX;
+      const height = maxY - minY;
+      
+      if (width > 5 && height > 5 && currentSlide) {
+        // 矩形範囲内のオブジェクトを検索
+        const selectedElements = currentSlide.elements.filter(element => {
+          const elementRight = element.x + element.w;
+          const elementBottom = element.y + element.h;
+          
+          // 完全に内包されている場合のみ選択
+          return element.x >= minX && 
+                 element.y >= minY && 
+                 elementRight <= maxX && 
+                 elementBottom <= maxY;
+        });
+
+        if (selectedElements.length > 0) {
+          setSelection(selectedElements.map(el => el.id));
+        }
+      }
+    }
+
+    // 状態をクリア
+    setSelectionBox(null);
+    setIsDraggingSelection(false);
+    setDragStartPosition(null);
   };
 
   const handleCloseTextEditor = () => {
@@ -266,6 +353,9 @@ const CanvasStage = forwardRef<{ stageRef: React.RefObject<any> }, CanvasStagePr
           height={slideSize.height}
           onClick={handleStageClick}
           onTap={handleStageClick}
+          onMouseDown={handleStageMouseDown}
+          onMouseMove={handleStageMouseMove}
+          onMouseUp={handleStageMouseUp}
         >
           {/* 白い背景レイヤー（PDF出力用） */}
           <Layer>
@@ -291,6 +381,7 @@ const CanvasStage = forwardRef<{ stageRef: React.RefObject<any> }, CanvasStagePr
           <Layer>
             <GuideLines guides={guidelines} />
             <TransformerOverlay />
+            <SelectionBox />
           </Layer>
         </Stage>
         
