@@ -1,5 +1,5 @@
-import React, { useRef, useState, useEffect } from 'react';
-import { Stage, Layer } from 'react-konva';
+import React, { useRef, useState, useEffect, forwardRef, useImperativeHandle } from 'react';
+import { Stage, Layer, Rect } from 'react-konva';
 import { useAtomValue, useSetAtom } from 'jotai';
 import { documentAtom, currentSlideIdAtom, selectionAtom, editingTextIdAtom, editingTextValueAtom, editingTextPositionAtom, editingShapeIdAtom, editingShapePositionAtom, inlineEditingTextIdAtom, inlineEditingElementAtom, inlineEditingPositionAtom, textDefaultsAtom, clipboardAtom, aspectRatioAtom } from '../state/atoms';
 import { updateElement, addElement } from '../domain/actions';
@@ -9,15 +9,22 @@ import TextToolbar from './TextToolbar';
 import ShapeToolbar from './ShapeToolbar';
 import InlineTextEditor from './InlineTextEditor';
 import GuideLines, { type GuideLine } from './GuideLines';
+import { exportToPDF } from '../utils/pdfExport';
 import type { TextElement } from '../domain/models';
 
 interface CanvasStageProps {
   containerWidth: number;
   containerHeight: number;
+  onExportPDF?: () => void; // PDF出力コールバック
 }
 
-const CanvasStage: React.FC<CanvasStageProps> = ({ containerWidth, containerHeight }) => {
+const CanvasStage = forwardRef<{ stageRef: React.RefObject<any> }, CanvasStageProps>(({ containerWidth, containerHeight, onExportPDF }, ref) => {
   const stageRef = useRef(null);
+
+  // 外部からstageRefにアクセスできるようにする
+  useImperativeHandle(ref, () => ({
+    stageRef
+  }));
   const document = useAtomValue(documentAtom);
   const currentSlideId = useAtomValue(currentSlideIdAtom);
   const selection = useAtomValue(selectionAtom);
@@ -62,6 +69,33 @@ const CanvasStage: React.FC<CanvasStageProps> = ({ containerWidth, containerHeig
   const slideSize = getSlideSize();
 
   const currentSlide = document?.slides.find(slide => slide.id === currentSlideId);
+
+  // PDF出力機能
+  const handleExportPDF = async () => {
+    if (!stageRef.current) {
+      alert('スライドが準備できていません');
+      return;
+    }
+
+    try {
+      const result = await exportToPDF(stageRef, {
+        aspectRatio,
+        quality: 0.9
+      });
+      alert(`PDFを出力しました: ${result.filename}`);
+    } catch (error) {
+      console.error('PDF export error:', error);
+      alert(`PDF出力に失敗しました: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  };
+
+  // PDF出力コールバックを設定
+  useEffect(() => {
+    if (onExportPDF) {
+      // 外部からPDF出力が呼ばれた場合
+      onExportPDF();
+    }
+  }, [onExportPDF]);
 
   // コピー機能
   const handleCopy = () => {
@@ -233,6 +267,17 @@ const CanvasStage: React.FC<CanvasStageProps> = ({ containerWidth, containerHeig
           onClick={handleStageClick}
           onTap={handleStageClick}
         >
+          {/* 白い背景レイヤー（PDF出力用） */}
+          <Layer>
+            <Rect
+              x={0}
+              y={0}
+              width={slideSize.width}
+              height={slideSize.height}
+              fill="white"
+              listening={false}
+            />
+          </Layer>
           <Layer>
             {currentSlide && (
               <LayerElements 
@@ -282,6 +327,9 @@ const CanvasStage: React.FC<CanvasStageProps> = ({ containerWidth, containerHeig
       )}
     </div>
   );
-};
+});
+
+CanvasStage.displayName = 'CanvasStage';
 
 export default CanvasStage;
+export { exportToPDF };

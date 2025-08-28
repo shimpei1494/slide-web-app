@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useSetAtom, useAtom, useAtomValue } from 'jotai';
 import { nanoid } from 'nanoid';
 import { documentAtom, currentSlideIdAtom, selectionAtom, shapeDefaultsAtom, textDefaultsAtom, aspectRatioAtom } from './state/atoms';
 import { addElement, undo, redo } from './domain/actions';
 import { useHotkeys } from './hooks/useHotkeys';
-import CanvasStage from './components/CanvasStage';
+import CanvasStage, { exportToPDF } from './components/CanvasStage';
 import HelpModal from './components/HelpModal';
 import type { Document, ShapeElement, TextElement } from './domain/models';
 import './App.css';
@@ -18,6 +18,7 @@ function App() {
   const textDefaults = useAtomValue(textDefaultsAtom);
   const [aspectRatio, setAspectRatio] = useAtom(aspectRatioAtom);
   const [isHelpModalOpen, setIsHelpModalOpen] = useState(false);
+  const canvasStageRef = useRef<any>(null);
   
   useHotkeys();
 
@@ -167,6 +168,24 @@ function App() {
     setSelection([]);
   };
 
+  const handleExportPDF = async () => {
+    if (!canvasStageRef.current?.stageRef?.current) {
+      alert('スライドが準備できていません');
+      return;
+    }
+
+    try {
+      const result = await exportToPDF(canvasStageRef.current.stageRef, {
+        aspectRatio,
+        quality: 0.9
+      });
+      alert(`PDFを出力しました: ${result.filename}`);
+    } catch (error) {
+      console.error('PDF export error:', error);
+      alert(`PDF出力に失敗しました: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  };
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
       <div style={{ padding: '10px', borderBottom: '1px solid #ccc', display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
@@ -221,6 +240,20 @@ function App() {
         </div>
         <div style={{ width: '1px', backgroundColor: '#ccc' }} />
         <button 
+          onClick={handleExportPDF}
+          style={{
+            backgroundColor: '#dc3545',
+            color: 'white',
+            border: 'none',
+            padding: '8px 12px',
+            borderRadius: '4px',
+            cursor: 'pointer',
+            fontSize: '14px'
+          }}
+        >
+          📄 PDF出力
+        </button>
+        <button 
           onClick={() => setIsHelpModalOpen(true)}
           style={{
             backgroundColor: '#17a2b8',
@@ -236,7 +269,7 @@ function App() {
         </button>
       </div>
       <div style={{ flex: 1, overflow: 'hidden' }}>
-        <CanvasStage containerWidth={1200} containerHeight={800} />
+        <CanvasStage ref={canvasStageRef} containerWidth={1200} containerHeight={800} />
       </div>
       <HelpModal 
         isOpen={isHelpModalOpen} 
