@@ -8,7 +8,7 @@ interface ShapeToolbarProps {
   onClose: () => void;
 }
 
-const ShapeToolbar: React.FC<ShapeToolbarProps> = ({ onClose }) => {
+const ShapeToolbar: React.FC<ShapeToolbarProps> = () => {
   const editingShapeId = useAtomValue(editingShapeIdAtom);
   const position = useAtomValue(editingShapePositionAtom);
   const currentSlideId = useAtomValue(currentSlideIdAtom);

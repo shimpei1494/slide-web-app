@@ -77,25 +77,6 @@ const CanvasStage = forwardRef<{ stageRef: React.RefObject<any> }, CanvasStagePr
 
   const currentSlide = document?.slides.find(slide => slide.id === currentSlideId);
 
-  // PDF出力機能
-  const handleExportPDF = async () => {
-    if (!stageRef.current) {
-      alert('スライドが準備できていません');
-      return;
-    }
-
-    try {
-      const result = await exportToPDF(stageRef, {
-        aspectRatio,
-        quality: 0.9
-      });
-      alert(`PDFを出力しました: ${result.filename}`);
-    } catch (error) {
-      console.error('PDF export error:', error);
-      alert(`PDF出力に失敗しました: ${error instanceof Error ? error.message : 'Unknown error'}`);
-    }
-  };
-
   // PDF出力コールバックを設定
   useEffect(() => {
     if (onExportPDF) {
@@ -229,7 +210,7 @@ const CanvasStage = forwardRef<{ stageRef: React.RefObject<any> }, CanvasStagePr
     }
   };
 
-  const handleStageMouseUp = (e: any) => {
+  const handleStageMouseUp = () => {
     // ドラッグ選択が実行されていた場合の処理
     if (isDraggingSelection && selectionBox) {
       const { startX, startY, endX, endY } = selectionBox;
