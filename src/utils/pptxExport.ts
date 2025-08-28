@@ -97,7 +97,7 @@ const getWebSafeFont = (fontFamily: string): string => {
 };
 
 // テキスト要素をPPTXに変換（改良版）
-const convertTextElement = (element: TextElement, slide: any, slideSize: { width: number, height: number }, aspectRatio: '4:3' | '16:9') => {
+const convertTextElement = (element: TextElement, slide: any, _slideSize: { width: number, height: number }, aspectRatio: '4:3' | '16:9') => {
   const x = pxToInch(element.x, aspectRatio);
   const y = pxToInch(element.y, aspectRatio);
   const w = pxToInch(element.w, aspectRatio);
@@ -123,7 +123,7 @@ const convertTextElement = (element: TextElement, slide: any, slideSize: { width
 };
 
 // 図形要素をPPTXに変換（改良版）
-const convertShapeElement = (element: ShapeElement, slide: any, slideSize: { width: number, height: number }, aspectRatio: '4:3' | '16:9') => {
+const convertShapeElement = (element: ShapeElement, slide: any, _slideSize: { width: number, height: number }, aspectRatio: '4:3' | '16:9') => {
   const x = pxToInch(element.x, aspectRatio);
   const y = pxToInch(element.y, aspectRatio);
   const w = pxToInch(element.w, aspectRatio);
