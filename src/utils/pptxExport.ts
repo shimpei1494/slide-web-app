@@ -37,15 +37,15 @@ const getSlideSize = (aspectRatio: '4:3' | '16:9') => {
   }
 };
 
-// 色の変換 (hex → PowerPoint形式)
-const convertColor = (color: string | { color: string } | undefined): string => {
+// 色の変換 (hex → PowerPoint形式) - 型安全性向上
+const convertColor = (color: string | { color?: string } | undefined): string => {
   if (!color) {
     return '000000'; // デフォルト色（黒）
   }
   
   let colorStr: string;
-  if (typeof color === 'object' && color.color) {
-    colorStr = color.color;
+  if (typeof color === 'object') {
+    colorStr = color.color || '000000';
   } else if (typeof color === 'string') {
     colorStr = color;
   } else {
@@ -114,7 +114,7 @@ const convertTextElement = (element: TextElement, slide: any, slideSize: { width
     fontSize: Math.max(8, adjustedFontSize), // 最小8pt
     color: convertColor(element.font.color),
     fontFace: getWebSafeFont(element.font.family || 'Arial'),
-    bold: element.font.weight >= 600, // 600以上を太字とする
+    bold: (element.font.weight || 400) >= 600, // 600以上を太字とする（型安全）
     align: element.align || 'left',
     valign: 'top',
     margin: 0, // マージンを0に設定
@@ -146,16 +146,24 @@ const convertShapeElement = (element: ShapeElement, slide: any, slideSize: { wid
       }
     });
   } else if (element.shape === 'arrow') {
-    // 矢印の特別処理：より正確な矢印
-    slide.addShape('rightArrow', {
+    // PowerPointの標準細い矢印（線ベースの矢印）を使用
+    const strokeColor = convertColor(element.stroke);
+    const strokeWidth = element.stroke && typeof element.stroke === 'object' && element.stroke.width 
+      ? element.stroke.width 
+      : 2;
+    
+    // PowerPointの線ベース矢印を使用
+    slide.addShape('line', {
       x: x,
-      y: y,
+      y: y + h / 2, // 線の中央に配置
       w: w,
-      h: h,
-      fill: convertColor(element.fill),
+      h: 0,
       line: {
-        color: convertColor(element.stroke),
-        width: 1
+        color: strokeColor,
+        width: Math.max(0.5, strokeWidth * 0.75),
+        // 矢印先端を追加（PowerPoint標準）
+        endArrowType: 'triangle', // 矢印先端の形状
+        endArrowSize: 'med' // 矢印先端のサイズ（sm, med, lg）
       }
     });
   } else {
