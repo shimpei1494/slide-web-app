@@ -11,6 +11,7 @@ import InlineTextEditor from './InlineTextEditor';
 import GuideLines, { type GuideLine } from './GuideLines';
 import SelectionBox from './SelectionBox';
 import { exportToPDF } from '../utils/pdfExport';
+import { exportToPPTX } from '../utils/pptxExport';
 import type { TextElement } from '../domain/models';
 
 interface CanvasStageProps {
@@ -424,4 +425,4 @@ const CanvasStage = forwardRef<{ stageRef: React.RefObject<any> }, CanvasStagePr
 CanvasStage.displayName = 'CanvasStage';
 
 export default CanvasStage;
-export { exportToPDF };
+export { exportToPDF, exportToPPTX };

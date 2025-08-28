@@ -5,11 +5,13 @@ import { documentAtom, currentSlideIdAtom, selectionAtom, shapeDefaultsAtom, tex
 import { addElement, undo, redo } from './domain/actions';
 import { useHotkeys } from './hooks/useHotkeys';
 import CanvasStage, { exportToPDF } from './components/CanvasStage';
+import { exportToPPTX } from './utils/pptxExport';
 import HelpModal from './components/HelpModal';
 import type { Document, ShapeElement, TextElement } from './domain/models';
 import './App.css';
 
 function App() {
+  const document = useAtomValue(documentAtom);
   const setDocument = useSetAtom(documentAtom);
   const [currentSlideId, setCurrentSlideId] = useAtom(currentSlideIdAtom);
   const setSelection = useSetAtom(selectionAtom);
@@ -249,6 +251,24 @@ function App() {
     }
   };
 
+  const handleExportPPTX = async () => {
+    if (!document || !currentSlideId) {
+      alert('ドキュメントまたはスライドが準備できていません');
+      return;
+    }
+
+    try {
+      const result = await exportToPPTX(document, currentSlideId, {
+        aspectRatio,
+        quality: 0.9
+      });
+      alert(`PPTXを出力しました: ${result.filename}`);
+    } catch (error) {
+      console.error('PPTX export error:', error);
+      alert(`PPTX出力に失敗しました: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  };
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100vh' }}>
       {/* ヘッダー - アプリタイトル */}
@@ -365,6 +385,16 @@ function App() {
               style={exportButtonStyle}
             >
               📄 PDF出力
+            </button>
+            <button 
+              onClick={handleExportPPTX}
+              style={{
+                ...exportButtonStyle,
+                backgroundColor: '#28a745',
+                boxShadow: '0 2px 4px rgba(40,167,69,0.3)',
+              }}
+            >
+              📊 PPTX出力
             </button>
             <button 
               onClick={() => setIsHelpModalOpen(true)}
